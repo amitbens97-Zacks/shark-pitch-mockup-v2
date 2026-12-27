@@ -42,7 +42,7 @@ who=1: גבר, קשוח. חשוב לו מאיפה יגיע הלקוח הבא.
 who=2: אישה, מדברת על עצמה בלשון נקבה. חשוב לה מה מקבלים, בכמה, ומה קורה אם זה לא עובד.
 הם קשוחים וענייניים, לא מעליבים. אומרים בקול מה שלקוח חושב ולא אומר.`;
 
-const TODAY = { few: 'כמעט אין פניות', think: 'יש פניות, אבל לא סוגרים', start: 'עוד אין לקוחות' };
+const TODAY = { few: 'כמעט אין פניות', think: 'יש פניות, אבל לא סוגרים', start: 'יש רעיון, ועוד אין לקוחות' };
 const business = (a, said) => `<business>\n${[['שם', a.name], ['המצב היום', TODAY[a.today]], ['תחום', a.field], ['למי', a.who], ['הבעיה של הלקוח', a.pain], ['ההצעה', a.offer], ['למה דווקא אצלו', a.why], ['איפה הלקוחות', said?.where?.t], ['מה עונים ל"אני אחשוב על זה"', said?.think?.t]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')}\n</business>`;
 const T = { type: 'string' };
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });

@@ -103,7 +103,7 @@ export function PanelShark({ id, mood = 'listen', talk = false, look = [0, 0], d
 }
 
 // spot: only this shark is lit, lean: this shark moves in on you (a question),
-// marks[i]: 'in' | 'wait' (he has a condition), doors: the entrance, time: {who, n, k} = this shark just added n seconds.
+// marks[i]: 'in' | 'wait' (he has a condition), doors: the entrance (true = the wooden doors, 'light' = we came through them, out of the light), time: {who, n, k} = this shark just added n seconds.
 // seat = the partner's place (index 3, on the right): 'on' | 'up' (standing) | 'left' (the empty chair, while he swims) |
 // 'gone' (it folds away) | null (three chairs).
 export const PARTNER_SEAT = 3;
@@ -153,7 +153,8 @@ export function Arena({ moods = [], speak = null, spot = null, marks = [], doors
         })}
       </div>
     </div>
-    ${doors && html`<div class="absolute inset-0 z-20" aria-hidden="true">
+    ${doors === 'light' && html`<span class="light-out absolute inset-0 z-20 bg-[#d5ebff]" aria-hidden="true"></span>`}
+    ${doors === true && html`<div class="absolute inset-0 z-20" aria-hidden="true">
       <span class="door-r absolute inset-y-0 right-0 w-1/2 border-l-[3px] border-[#0a1230] bg-[#6b3f23]"><span class="absolute inset-4 rounded-xl border-[3px] border-[#84502f]"></span><span class="absolute left-4 top-1/2 h-12 w-2.5 -translate-y-1/2 rounded-full bg-gold"></span></span>
       <span class="door-l absolute inset-y-0 left-0 w-1/2 border-r-[3px] border-[#0a1230] bg-[#6b3f23]"><span class="absolute inset-4 rounded-xl border-[3px] border-[#84502f]"></span><span class="absolute right-4 top-1/2 h-12 w-2.5 -translate-y-1/2 rounded-full bg-gold"></span></span>
     </div>`}

@@ -190,7 +190,7 @@ export function Alone({ raw, over = false, from = null, hold = false, onMet, onA
   const w = useWords(show, useRef(firstLines(raw)).current);
   const later = useLater();
   useEnter();
-  const [doors, setDoors] = useState(!over && !from);
+  const [doors, setDoors] = useState(!over && !from && 'light'); // the producer opened the doors (producer.js, Entry)
   const [speak, setSpeak] = useState(null);
   const [mood, setMood] = useState(null);
   const [spot, setSpot] = useState(null);
@@ -209,9 +209,8 @@ export function Alone({ raw, over = false, from = null, hold = false, onMet, onA
     if (over) return;
     if (from === 'try') return ask(0);
     if (from === 'swim') return up(false);
-    play('door');
     later(900, () => setSpeak({ who: 1, t: 'יש לך דקה. מתחילים.' }));
-    later(1900, () => setDoors(false));
+    later(1300, () => setDoors(false));
   }, []);
   useEffect(() => {
     if (ph !== 'line' || !w.spoken) return;

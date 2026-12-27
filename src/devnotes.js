@@ -5,7 +5,7 @@ import { getKey, setKey } from './ai.js';
 export const JUMPS = [
   { id: 'pitch', label: '1. ההרשמה, המסך הראשון' },
   { id: 'q', label: '1. השאלות, צ\'אט עם המפיק' },
-  { id: 'nobiz', label: '1. "עוד אין לי עסק"' },
+  { id: 'nobiz', label: '1. "אין עדיין רעיון לעסק"' },
   { id: 'alone', label: '1. מול הכרישים, לבד' },
   { id: 'stuck', label: '1. השאלה הראשונה, שני ניסיונות' },
   { id: 'swim', label: '1. הכריש קם ושוחה אליך' },

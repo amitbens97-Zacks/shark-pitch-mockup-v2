@@ -219,15 +219,23 @@
       /* The producer, backstage (producer.js). */
       .producer-head { transform-origin: 130px 160px; }
       .producer-head.is-talking { animation: sharkNod .7s ease-in-out infinite; }
-      .producer-jaw { transform-origin: 102px 126px; transition: transform .3s ease; }
-      .producer-jaw.is-open { transform: rotate(-7deg); }
+      .producer-jaw { transform-origin: 104px 116px; transition: transform .3s ease; }
+      .producer-jaw.is-open { transform: rotate(-9deg); }
       .producer-jaw.is-talking { animation: producerJaw .24s ease-in-out infinite alternate; }
-      @keyframes producerJaw { from { transform: none; } to { transform: rotate(-10deg); } }
-      .backstage-fin { animation: backstageFin 2.6s ease-in-out infinite alternate; }
-      @keyframes backstageFin { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
-      .backstage-door { transform-origin: 34px 370px; transition: transform .6s cubic-bezier(.6, 0, .3, 1); }
-      .entry-zoom { transform-origin: 30% 55%; animation: entryZoom 2.7s cubic-bezier(.7, 0, .9, .6) both; }
-      @keyframes entryZoom { from { transform: none; } 70% { transform: scale(1.04); } to { transform: scale(1.5); } }
+      @keyframes producerJaw { from { transform: none; } to { transform: rotate(-12deg); } }
+      .producer-wave { transform-origin: 172px 190px; animation: producerWave 1.1s ease-in-out infinite alternate; }
+      @keyframes producerWave { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+      .backstage-shark { animation: backstageShark 2.6s ease-in-out infinite alternate; }
+      @keyframes backstageShark { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+      .backstage-swim { animation: backstageSwim 9s linear infinite; }
+      @keyframes backstageSwim { from { transform: translateX(-70px); } to { transform: translateX(240px); } }
+      .backstage-door { transition: transform .85s cubic-bezier(.6, 0, .3, 1); }
+      .backstage-bulb { animation: backstageBulb .54s ease-in-out infinite alternate; }
+      @keyframes backstageBulb { from { opacity: .45; } to { opacity: 1; } }
+      .entry-light { animation: entryLight 1.5s ease-in both; }
+      @keyframes entryLight { from, 60% { opacity: 0; } to { opacity: 1; } }
+      .light-out { animation: lightOut 1.1s ease-out both; }
+      @keyframes lightOut { from { opacity: 1; } to { opacity: 0; } }
       .count-pop { animation: countPop .65s cubic-bezier(.22, 1, .36, 1) both; }
       @keyframes countPop { from { opacity: 0; transform: scale(1.7); } 35% { opacity: 1; transform: none; } to { opacity: .85; transform: scale(.94); } }
       .pass-in { animation: passIn .9s cubic-bezier(.34, 1.4, .64, 1) both; }

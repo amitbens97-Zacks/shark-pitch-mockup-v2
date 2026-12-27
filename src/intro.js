@@ -12,7 +12,7 @@ import { hasAI } from './ai.js';
 import { ask } from './brain.js';
 
 const YOU = [{ id: 'm', t: 'אתה' }, { id: 'f', t: 'את' }, { id: 'p', t: 'אתם' }];
-const NO_BIZ = { id: 'nobiz', t: 'עוד אין לי עסק' };
+const NO_BIZ = { id: 'nobiz', t: 'אין עדיין רעיון לעסק' }; // the only one that opens "מציאת רעיון" (Amit 27.12)
 export const INTRO = [
   { id: 'name', q: 'איך קוראים לך?', place: 'השם הפרטי', help: 'ככה הכרישים יקראו לך. אפשר גם כינוי.' },
   { id: 'you', q: 'איך לפנות אליך?', pick: YOU },
@@ -32,7 +32,7 @@ const HELP = {
 };
 const ASKS = /\?\s*$|^(לא הבנתי|מה הכוונה|מה זאת אומרת|מה זה אומר|תסביר|למה אתה שואל|אפשר דוגמה|דוגמה)/;
 const todayOf = (v) =>
-  /אין לי עסק|בלי עסק/.test(v) ? 'nobiz' : /סוגר|לחשוב|אחשוב|יקר|נעלמ|מתלבט/.test(v) ? 'think' : /מתחיל|חדש|אין.*לקוח|עוד לא/.test(v) ? 'start' : /פניות|פונים|שקט|מעט|אף אחד|חלש/.test(v) ? 'few' : null;
+  /(אין|בלי|מחפש).*רעיון/.test(v) ? 'nobiz' : /יש.*רעיון|אין לי עסק|בלי עסק/.test(v) ? 'start' : /סוגר|לחשוב|אחשוב|יקר|נעלמ|מתלבט/.test(v) ? 'think' : /מתחיל|חדש|אין.*לקוח|עוד לא/.test(v) ? 'start' : /פניות|פונים|שקט|מעט|אף אחד|חלש/.test(v) ? 'few' : null;
 // "לא יודע" where an answer is needed.
 const NEED = { name: 'גם כינוי מספיק.', field: 'גם כיוון כללי מספיק. למשל: טיפול זוגי.' };
 const LATER = { who: 'בסדר. הם עוד ישאלו על זה בפנים.', offer: 'הלאה. גם על זה הם ישאלו.', why: 'בסדר גמור.' };
@@ -42,7 +42,7 @@ function heard(id, a) {
   if (!v) return LATER[id] || 'הלאה.';
   if (id === 'name') return `נעים מאוד, ${short(v, 18)}.`;
   if (id === 'you') return '';
-  if (id === 'today') return { few: 'הבנתי. בפנים יבדקו למה.', think: 'כלומר מתעניינים, ומשהו עוצר אותם.', start: 'אז מחפשים את הלקוח הראשון.' }[v];
+  if (id === 'today') return { few: 'הבנתי. בפנים יבדקו למה.', think: 'כלומר מתעניינים, ומשהו עוצר אותם.', start: 'יופי. עכשיו מחפשים את הלקוח הראשון.' }[v];
   if (id === 'offer') return MONEY.test(v) ? 'רשמתי, גם את המחיר.' : `"${short(v, 24)}". רשמתי.`;
   if (id === 'why') return 'טוב לדעת.';
   return `${short(v, 26)}. רשמתי.`;
@@ -130,7 +130,7 @@ export function IntroChat({ a, setA, i, setI, onNoBiz, onDone }) {
   const he = { mood: end ? 'happy' : busy ? 'think' : 'calm', talk, lit: end && !busy, arm: end && !busy ? 'up' : 'rest' };
   return html`<div class="mx-auto flex h-full max-w-[1120px] flex-col md:grid md:grid-cols-[380px_minmax(0,1fr)] md:gap-5 md:px-6 md:py-5">
     ${enter && html`<${Entry} onDone=${onDone} />`}
-    <div class="h-[142px] shrink-0 overflow-hidden bg-[#0b1433] md:hidden [@media(max-height:560px)]:hidden"><${Backstage} box="0 246 400 151" ...${he} /></div>
+    <div class="h-[142px] shrink-0 overflow-hidden bg-[#0b1433] md:hidden [@media(max-height:560px)]:hidden"><${Backstage} box="0 233 400 151" ...${he} /></div>
     <div class="overflow-hidden rounded-[28px] ring-[3px] ring-ink max-md:hidden"><${Backstage} box="0 0 400 640" ...${he} /></div>
     <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#eef3fd] md:rounded-[28px] md:shadow-[0_18px_40px_-24px_rgba(45,62,102,.6)] md:ring-1 md:ring-brand-200">
       <div class="shrink-0 bg-white px-4 py-3" role="progressbar" aria-label="השאלות" aria-valuemin="0" aria-valuemax=${INTRO_END} aria-valuenow=${i}><div class="flex gap-1.5">${INTRO.map((x, k) => html`<span key=${x.id} class=${cx('h-1.5 flex-1 rounded-full transition-colors duration-500', k < i ? 'bg-brand-600' : k === i ? 'bg-brand-300' : 'bg-line')}></span>`)}</div></div>
@@ -144,7 +144,7 @@ export function IntroChat({ a, setA, i, setI, onNoBiz, onDone }) {
         })}
         <div key=${`now${i}`} class="contents">
           ${busy && !(aside[step?.id]?.length % 2) ? html`<div class="flex items-start gap-2.5"><${ProducerHead} mood="think" /><${Typing} /></div>` : bot(end ? ending : [lead(i), step.q], true)}
-          ${end && !busy && html`<div class="ms-[52px]"><${Pass} name=${a.name} field=${a.field} /></div>${bot([last], true)}`}
+          ${end && !busy && html`<div class="ms-[56px]"><${Pass} name=${a.name} field=${a.field} /></div>${bot([last], true)}`}
           ${!end && (aside[step.id] || []).map((m, n) => (m.me ? html`<p key=${n} class="rise ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-sm bg-gold/60 px-4 py-2.5 text-[17px] font-semibold leading-snug text-[#111a35]">${m.me}</p>` : html`<div key=${n}>${bot([m.bot], true)}</div>`))}
           ${!end && busy && aside[step.id]?.length % 2 === 1 && html`<div class="flex items-start gap-2.5"><${ProducerHead} mood="think" /><${Typing} /></div>`}
         </div>

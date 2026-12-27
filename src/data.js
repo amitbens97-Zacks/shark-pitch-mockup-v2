@@ -25,7 +25,7 @@ export const DEMO = 'football';
 export const TODAY_IS = [
   { id: 'few', t: 'כמעט אין פניות' },
   { id: 'think', t: 'יש פניות, אבל לא סוגרים' },
-  { id: 'start', t: 'עוד אין לקוחות' },
+  { id: 'start', t: 'יש רעיון, ועוד אין לקוחות' },
 ];
 export const PITCH_Q = [
   { id: 'today', q: 'מה קורה אצלך היום?', pick: TODAY_IS },

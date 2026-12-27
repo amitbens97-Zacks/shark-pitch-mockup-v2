@@ -89,9 +89,9 @@ export function CheckNote({ done = [], fresh, title = 'מה נשאר לנו לס
 // ---------- no business yet → step 1 "מציאת רעיון" first ----------
 export function NoBiz({ onBack }) {
   return html`<div class="mx-auto flex min-h-full max-w-[720px] flex-col items-center justify-center gap-5 px-5 py-8 text-center">
-    <${Producer} mood="happy" width="170" height="234" />
+    <${Producer} mood="happy" width="190" height="269" />
     <h1 class="fb-h1 text-[30px] md:text-[36px]">אז מתחילים מ<span class="fb-marker">הרעיון</span>.</h1>
-    <${Says} class="max-w-[48ch] text-start">רוב העסקים הטובים התחילו בלי עסק. קודם מוצאים את הרעיון, בכ-10 דקות. אחר כך אני מכניס אותך לכרישים.<//>
+    <${Says} class="max-w-[48ch] text-start">בדרך כלל הרעיון כבר אצלך: משהו שקל לך, ואחרים מבקשים בו עזרה. נמצא אותו בכ-10 דקות, ואז אני מכניס אותך לכרישים.<//>
     <div class="flex flex-wrap justify-center gap-3">
       <${Button} onClick=${() => window.dispatchEvent(new CustomEvent('fb:toast', { detail: 'במערכת: נפתח שלב 1 "מציאת רעיון". בסופו הרעיון עונה על חלק מהשאלות, ומשם הכול אותו דבר.' }))}>למצוא רעיון (שלב 1)<${Icon} name="arrow-left" size=${20} /><//>
       <${Button} variant="secondary" onClick=${onBack}>חזרה<//>
