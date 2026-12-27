@@ -2,8 +2,9 @@
 // the stage (stage.js) → the prep (prep.js) → the stage again → solve.js.
 import { html, useState, Icon, PencilCheck, cx } from './lib.js';
 import { Button, SharkAvatar } from './components.js';
-import { DEMO_RAW, CHECKS } from './data.js';
+import { CHECKS } from './data.js';
 import { Teaser } from './arena.js';
+import { Producer } from './producer.js';
 
 // "הצד שלך": the visitor, and the place beside him. It waits empty until the partner swims into it.
 export function Duo({ on = true, mood = 'calm', label = false, small = false, spotRef }) {
@@ -49,13 +50,13 @@ export function Start({ friend, onDone }) {
     <div>
       ${friend
         ? html`<h1 class="fb-h1 mb-3 text-[33px] leading-[1.12] md:text-[50px]">${friend.n ? `${friend.name}: ${friend.n} מתוך 3 כרישים בפנים.` : `${friend.name} מול 3 כרישים.`} <span class="fb-marker">וכמה אצלך?</span></h1>`
-        : html`<h1 class="fb-h1 mb-3 text-[33px] leading-[1.12] md:text-[50px]">7 דקות, ויש לך <span class="fb-marker">הצעה מוכנה ללקוח.</span></h1>`}
-      <p class="mb-5 text-[18.5px] leading-snug text-ink-2 md:text-[20px]">${friend ? 'מציגים את העסק, ויוצאים עם הצעה מוכנה ללקוח.' : 'מציגים ל-3 כרישים, שומעים מה חסר, ומתקנים ביחד.'}</p>
+        : html`<h1 class="fb-h1 mb-3 text-[33px] leading-[1.12] md:text-[50px]">7 דקות, ויש לך <span class="fb-marker">הצעה ראשונה ללקוח.</span></h1>`}
+      <p class="mb-5 text-[18.5px] leading-snug text-ink-2 md:text-[20px]">${friend ? 'מציגים את העסק, ויוצאים עם הצעה ראשונה ללקוח.' : 'מציגים ל-3 כרישים, שומעים מה חסר, ומתקנים ביחד.'}</p>
       <div class="flex max-w-[400px] flex-col gap-2.5">
         ${mail === null
-          ? html`<button type="button" class=${way} onClick=${() => onDone(DEMO_RAW.name)}><span class="font-display text-[20px] font-black text-[#4285f4]">G</span>להירשם עם Google</button>
+          ? html`<button type="button" class=${way} onClick=${() => onDone()}><span class="font-display text-[20px] font-black text-[#4285f4]">G</span>להירשם עם Google</button>
               <button type="button" class=${way} onClick=${() => setMail('')}><${Icon} name="mail" size=${19} class="text-brand-600" />להירשם עם אימייל</button>`
-          : html`<form class="rise flex flex-col gap-2.5" onSubmit=${(e) => (e.preventDefault(), onDone(''))}>
+          : html`<form class="rise flex flex-col gap-2.5" onSubmit=${(e) => (e.preventDefault(), onDone())}>
               <input autofocus type="email" dir="ltr" value=${mail} onInput=${(e) => setMail(e.target.value)} class=${FIELD} placeholder="name@mail.com" aria-label="אימייל" />
               <${Button} type="submit" disabled=${!/\S+@\S+\.\S+/.test(mail)}>המשך<${Icon} name="arrow-left" size=${20} /><//>
               <button type="button" onClick=${() => setMail(null)} class="w-fit text-[15px] font-bold text-muted hover:text-ink cursor-pointer">דרך אחרת</button>
@@ -88,9 +89,9 @@ export function CheckNote({ done = [], fresh, title = 'מה נשאר לנו לס
 // ---------- no business yet → step 1 "מציאת רעיון" first ----------
 export function NoBiz({ onBack }) {
   return html`<div class="mx-auto flex min-h-full max-w-[720px] flex-col items-center justify-center gap-5 px-5 py-8 text-center">
-    <${BigShark} mood="happy" size=${170} />
+    <${Producer} mood="happy" width="170" height="234" />
     <h1 class="fb-h1 text-[30px] md:text-[36px]">אז מתחילים מ<span class="fb-marker">הרעיון</span>.</h1>
-    <${Says} class="max-w-[48ch] text-start">רוב העסקים הטובים התחילו בלי עסק. נמצא את הרעיון ביחד, בכ-10 דקות, ואז ניכנס לכרישים.<//>
+    <${Says} class="max-w-[48ch] text-start">רוב העסקים הטובים התחילו בלי עסק. קודם מוצאים את הרעיון, בכ-10 דקות. אחר כך אני מכניס אותך לכרישים.<//>
     <div class="flex flex-wrap justify-center gap-3">
       <${Button} onClick=${() => window.dispatchEvent(new CustomEvent('fb:toast', { detail: 'במערכת: נפתח שלב 1 "מציאת רעיון". בסופו הרעיון עונה על חלק מהשאלות, ומשם הכול אותו דבר.' }))}>למצוא רעיון (שלב 1)<${Icon} name="arrow-left" size=${20} /><//>
       <${Button} variant="secondary" onClick=${onBack}>חזרה<//>

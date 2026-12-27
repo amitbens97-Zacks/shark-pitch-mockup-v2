@@ -216,6 +216,22 @@
       .shark-eye, .shark-brow { transition: transform .35s ease; }
       .shark-write { animation: sharkWrite 1.5s ease-in-out infinite; }
       @keyframes sharkWrite { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: translate(-5px, 2px); } 75% { transform: translate(-1px, -1px); } }
+      /* The producer, backstage (producer.js). */
+      .producer-head { transform-origin: 130px 160px; }
+      .producer-head.is-talking { animation: sharkNod .7s ease-in-out infinite; }
+      .producer-jaw { transform-origin: 102px 126px; transition: transform .3s ease; }
+      .producer-jaw.is-open { transform: rotate(-7deg); }
+      .producer-jaw.is-talking { animation: producerJaw .24s ease-in-out infinite alternate; }
+      @keyframes producerJaw { from { transform: none; } to { transform: rotate(-10deg); } }
+      .backstage-fin { animation: backstageFin 2.6s ease-in-out infinite alternate; }
+      @keyframes backstageFin { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
+      .backstage-door { transform-origin: 34px 370px; transition: transform .6s cubic-bezier(.6, 0, .3, 1); }
+      .entry-zoom { transform-origin: 30% 55%; animation: entryZoom 2.7s cubic-bezier(.7, 0, .9, .6) both; }
+      @keyframes entryZoom { from { transform: none; } 70% { transform: scale(1.04); } to { transform: scale(1.5); } }
+      .count-pop { animation: countPop .65s cubic-bezier(.22, 1, .36, 1) both; }
+      @keyframes countPop { from { opacity: 0; transform: scale(1.7); } 35% { opacity: 1; transform: none; } to { opacity: .85; transform: scale(.94); } }
+      .pass-in { animation: passIn .9s cubic-bezier(.34, 1.4, .64, 1) both; }
+      @keyframes passIn { from { opacity: 0; transform: translateY(-30px) rotate(-9deg); } 55% { opacity: 1; transform: rotate(4deg); } to { transform: rotate(-1.5deg); } }
       /* The aquarium (studio.js): the fish face right; a lane carries them, the tail pushes. */
       .lane-right { transform: translateX(330px); animation: laneRight 24s linear infinite; }
       .lane-left { transform: translateX(560px); animation: laneLeft 24s linear infinite; }
@@ -302,7 +318,7 @@
       // makes the browser always fetch the current modules.
       (function () {
         var v = Date.now(), imports = {};
-        ['components', 'data', 'devnotes', 'explain', 'lib', 'main', 'pitch', 'check', 'deal', 'bot', 'arena', 'studio', 'stage', 'prep', 'solve', 'ideas', 'aims', 'react', 'brain', 'ai', 'talk', 'known', 'wa', 'sound', 'sharecard', 'kits', 'logo', 'intro', 'mine', 'offer', 'viewswitch'].forEach(function (m) {
+        ['components', 'data', 'devnotes', 'explain', 'lib', 'main', 'pitch', 'check', 'deal', 'bot', 'arena', 'studio', 'stage', 'prep', 'solve', 'ideas', 'aims', 'react', 'brain', 'ai', 'talk', 'known', 'wa', 'sound', 'sharecard', 'kits', 'logo', 'intro', 'mine', 'offer', 'producer', 'sims', 'viewswitch'].forEach(function (m) {
           var url = new URL('./src/' + m + '.js', location.href).href;
           imports[url] = url + '?v=' + v;
         });

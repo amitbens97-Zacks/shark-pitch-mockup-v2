@@ -47,7 +47,7 @@ const DOTS = html`<p class="font-display text-[34px] font-black leading-none tra
 
 // The room, the same for both times.
 // stack = on a phone the answer gets the whole width, under the two of them.
-function Room({ arena, clock, on, spotRef, met, hint, stack, duo = 'happy', below, children }) {
+function Room({ arena, clock, on, spotRef, met, stack, duo = 'happy', below, children }) {
   return html`<div class="mx-auto flex min-h-full max-w-[900px] flex-col justify-center px-3 py-3 md:px-8">
     <div class="mx-auto w-full max-w-[740px]"><${Arena} ...${arena} /></div>
     <section class=${cx('relative z-10 mx-auto w-full max-w-[820px] rounded-3xl bg-white p-3.5 shadow-[0_18px_40px_-22px_rgba(45,62,102,.6)] ring-2 transition-shadow duration-700 md:p-4', met ? 'ring-brand-600' : 'ring-line', clock ? 'mt-4 !pt-7' : 'mt-2.5')}>
@@ -55,7 +55,7 @@ function Room({ arena, clock, on, spotRef, met, hint, stack, duo = 'happy', belo
       <div class=${cx('flex min-h-[112px] gap-3.5 md:gap-5 md:items-center', stack ? 'max-md:flex-col max-md:items-stretch' : 'items-center')}><${Duo} on=${on} spotRef=${spotRef} label mood=${duo} /><div class="min-w-0 flex-1">${children}</div></div>
     </section>
     ${below}
-    <div class="mt-2 flex h-8 items-center justify-center gap-2.5 text-[13.5px] font-semibold text-muted"><${SoundButton} />${hint && html`<span>אומרים בקול, בקצב של המילים. לא מקליטים.</span>`}</div>
+    <div class="mt-2 flex h-8 items-center justify-center gap-2.5 text-[13.5px] font-semibold text-muted"><${SoundButton} /></div>
   </div>`;
 }
 
@@ -301,7 +301,7 @@ export function Alone({ raw, over = false, from = null, hold = false, onMet, onA
 
   const moods = [0, 1, 2].map((i) => (ph === 'swim' || (ph === 'here' && !over) ? 'wow' : mood?.who === i ? mood.mood : ph === 'try' && cur.who === i ? 'stern' : spot === i ? 'stern' : ['doubt', 'stern', 'listen'][i]));
   const timed = ph === 'line' || ph === 'try';
-  return html`<${Room} met=${met} on=${met} spotRef=${place} hint=${ph === 'line'}
+  return html`<${Room} met=${met} on=${met} spotRef=${place}
     clock=${timed && html`<${Clock} left=${clock.left} hurry=${started && clock.left <= 10} waits=${clock.waits} />`}
     arena=${{ moods, speak, spot, doors, seat, seatRef: chair, seatMood: ph === 'line' ? 'listen' : 'doubt', lean: ph === 'try' ? cur.who : null, time: timed ? clock.plus : null }}>
     ${ph === 'line'
@@ -454,7 +454,7 @@ export function Together({ a: given, said: before, lines: own, past = null, from
     below=${ph === 'end' && html`<div class="mx-auto mt-3 grid w-full max-w-[900px] gap-3 md:grid-cols-[1.25fr_1fr]">
       <${Challenge} a=${a} lines=${lines} game=${round.game} friend=${friend} class="ring-2 ring-[#1fa855]" />
       <${WaCard} on=${wa} onOpen=${() => onWa(round)} class="rise" />
-    </div>`} hint=${ph === 'line'} stack=${ph === 'ask' || helping}
+    </div>`} stack=${ph === 'ask' || helping}
     clock=${ph === 'line' && html`<${Clock} left=${clock.left} hurry=${started && clock.left <= 10} waits=${clock.waits} />`}
     arena=${{ moods, speak, spot, marks, doors, lean: ph === 'ask' ? ask.who : null, time: ph === 'line' || ph === 'said' ? clock.plus : null }}>
     ${ph === 'line'

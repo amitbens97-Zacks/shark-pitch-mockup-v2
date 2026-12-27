@@ -1,4 +1,4 @@
-// "הפיץ' לכריש" mockup: signup → the questions, as a chat → the stage, alone (stuck twice, and a shark swims over to your side) → the
+// "הפיץ' לכריש" mockup: signup → the questions, as a chat with the producer, backstage → the stage, alone (stuck twice, and a shark swims over to your side) → the
 // prep, only the two of you → the stage again, together (who is in) → his offer on one page → one message for today → the partner's offer (three things of value for 1 ₪, payment on
 // the same screen) → the steps, already filled.
 // Link params: ?screen=<id> (see JUMPS in devnotes.js), ?embed = phone layout.
@@ -35,7 +35,7 @@ const ACT_NAME = { 1: 'הפיץ\' שלך לכרישים', 2: 'בונים ביח�
 const ALIAS = { wa: 'today', pay: 'offer', later: 'home', preview: 'offer', all: 'offer', result: 'mine', signup: 'pitch', stage: 'alone', stuck: 'alone', swim: 'alone', fix: 'prep', write: 'prep', prepoffer: 'prep', pitch2: 'prep', decide: 'together', ended: 'together' };
 // Where "חזרה" goes when the screen was opened from a link, with nothing behind it: [screen, sub].
 const STAGE_FROM = { stuck: 'try', swim: 'swim', decide: 'decide' }; // jumps into the middle of it
-const SUB = { q: 1, prepoffer: 1, pitch2: 2, ended: 1 };
+const SUB = { prepoffer: 1, pitch2: 2, ended: 1 };
 const PREV = {
   q: ['pitch'], nobiz: ['q', 0], alone: ['q', INTRO_END], prep: ['alone', 1], together: ['prep', 2], mine: ['together', 1], today: ['mine'], offer: ['today'],
   s2: ['home'], s3: ['s2'], s4: ['s3'], s5: ['s4'], plan: ['s5'], month: ['plan'], bot: ['month'], deal: ['bot'],
@@ -125,7 +125,7 @@ function App({ view: shellView, onViewChange }) {
     if (id === 'alone') setS({ ...EMPTY, raw: DEMO_RAW, a: DEMO_RAW });
     else if (id === 'prep') setS({ ...EMPTY, raw: DEMO_RAW, met: true, a: deep === 2 ? DEMO_PITCH : deep ? { ...DEMO_PITCH, offer: DEMO_RAW.offer } : DEMO_RAW });
     else if (id === 'together') setS({ ...pitched, lines: null, said: asked === 'together' ? {} : DEMO_SAID });
-    else if (['pitch', 'nobiz', 'q'].includes(id)) setS(id === 'pitch' ? EMPTY : { ...EMPTY, a: { name: DEMO_PITCH.name } });
+    else if (['pitch', 'nobiz', 'q'].includes(id)) setS(EMPTY);
     else if (ACT[id] < 3 || id === 'home') setS(pitched);
     else setS(DEMO_DATA);
     setDone(['plan', 'month', 'bot', 'deal'].includes(id) ? CHECKS.map((c) => c.id) : []);
@@ -208,7 +208,7 @@ function App({ view: shellView, onViewChange }) {
   const later = () => (setDeal('later'), go('home'), notify('ההצעה נשארת בדף הבית. בלי לחץ.'));
   // Built only when it is open, so a screen that fails can never freeze another one.
   const body = {
-    pitch: () => html`<${Start} friend=${friend} onDone=${(name) => (set({ a: { ...s.a, name } }), go('q', name ? 1 : 0))} />`,
+    pitch: () => html`<${Start} friend=${friend} onDone=${() => go('q')} />`,
     q: () => html`<${IntroChat} key=${nav.sid} a=${s.a} setA=${(a) => set({ a })} i=${sub} setI=${(k) => go('q', k)} onDone=${() => {
       const raw = { ...s.a, pain: undefined, how: undefined };
       set({ raw, a: raw, said: {}, lines: null, game: null, met: false });

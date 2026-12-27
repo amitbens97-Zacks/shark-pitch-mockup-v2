@@ -4,7 +4,7 @@
 // Everything is written in the masculine plural; ideas.js turns it to the feminine for נשים, אמהות, משפחות...
 // kids = the audience is children. fix = always this noun. forWho = the entry also needs this in the audience.
 
-export const NO_MEET = /מוצר|חנות|עוג|אפי|תכשיט|נרות|בגד|אופנה|רהיט|פרח|סבון|צילום|צלמ|עיצוב|בניית|אתרים|שיפוצ|תרגום|קייטרינג|הפקת|מכירת/;
+export const NO_MEET = /מוצר|חנות|עוג|אפי|תכשיט|נרות|בגד|אופנה|רהיט|פרח|סבונ|סבון|צילום|צלמ|עיצוב|בניית|אתרים|שיפוצ|תרגום|קייטרינג|הפקת|מכירת/;
 const BIZ = 'בעלי עסקים קטנים';
 
 export const AIMS = [

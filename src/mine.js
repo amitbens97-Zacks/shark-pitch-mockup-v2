@@ -61,7 +61,7 @@ export function Mine({ raw, a, lines, onFix, onNext }) {
   const before = clean(raw?.offer);
   return html`<div class="mx-auto grid min-h-full max-w-[1000px] content-center items-center gap-5 px-4 py-6 md:grid-cols-[0.85fr_1.15fr] md:gap-12 md:px-8">
     <div>
-      <h1 class="fb-h1 text-[32px] leading-tight md:text-[46px]">ההצעה שלך <span class="fb-marker">${left ? 'כמעט מוכנה.' : 'מוכנה.'}</span></h1>
+      <h1 class="fb-h1 text-[32px] leading-tight md:text-[46px]">ההצעה <span class="fb-marker">הראשונה שלך.</span></h1>
       ${before && before !== clean(a.offer) && html`<p class="mt-3 text-[17px] font-semibold text-ink-2 md:text-[19px]">נכנסת עם "${before}". יוצאים עם זה.</p>`}
       <div class="mt-6 max-md:hidden"><${Actions} o=${o} onNext=${onNext} /></div>
     </div>

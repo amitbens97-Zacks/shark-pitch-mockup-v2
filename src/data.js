@@ -1,6 +1,6 @@
 // "הפיץ' לכריש": one story in three acts (order and content approved by Amit, 22.12).
 // The problem it solves: "אני טוב במה שאני עושה, אבל אין לי מספיק לקוחות, ואני לא יודע למה".
-//   1. Signup → the questions, as a chat, each one can be skipped → the stage, ALONE, in the visitor's own words. The sharks ask, and every question
+//   1. Signup → the producer's questions, as a chat (from "who" on they can be skipped) → the stage, ALONE, in the visitor's own words. The sharks ask, and every question
 //      gets two tries. After the second miss the partner gets up from their table and swims over to his side.
 //      They leave the room and get ready together (prep.js): why a precise audience matters, a direction HE chooses
 //      and develops, and the offer. Then they go in again, together → usually one is in, and the others have a
@@ -13,7 +13,7 @@
 //      back at the end of step 5 (plan → month → bot → deal).
 // Demo = the shared football coach (persona.md), addressed as "אתה".
 
-import { sayOfPain, whoAndPain, oneOf, sharpen, unclear, dunno, whereList, peopleOf, KIDS } from './ideas.js';
+import { sayOfPain, whoAndPain, oneOf, sharpen, unclear, dunno, whereList, peopleOf, KIDS, fieldOf } from './ideas.js';
 import { NO_MEET } from './aims.js';
 
 export const PARTNER = { name: 'הכריש', role: 'השותף העסקי' };
@@ -112,7 +112,7 @@ export const PANEL = [
 
 // ---------- the offer: what you get, how many meetings (a service), for how much, and what if it does not work ----------
 export const OFFER_Q = [
-  { id: 'what', q: 'מה מקבלים?', place: 'למשל: פגישות אישיות' },
+  { id: 'what', q: 'מה מקבלים?', place: 'במילים שלך' },
   { id: 'count', q: 'כמה מפגשים?', place: 'למשל: 10' }, // only for a service that is given in meetings (byMeeting)
   { id: 'price', q: 'בכמה?', place: 'למשל: 2,400' },
   { id: 'safe', q: 'ומה אם זה לא עובד?', place: 'למשל: מחזירים את הכסף' },
@@ -159,11 +159,14 @@ export const withCount = (what, count) => {
 };
 export const offerOf = ({ what, count, price, safe }) => [`${withCount(what, count)}${clean(price) ? ` ב-${clean(price).replace(/\s*(₪|ש"ח|שח|שקלים|שקל)$/, '')} ₪` : ''}`, clean(safe)].filter(Boolean).join('. ');
 const train = (a) => /כושר|פילאטיס|יוגה|אימונ|מתאמנ/.test(a.field || '');
+// Where nobody buys meetings: what is bought instead.
+const GOODS = { photo: ['צילום של שעה', 'צילום של חצי יום'], bake: ['עוגה בעיצוב אישי', 'עוגה ומארז קינוחים'], craft: ['יצירה בהזמנה אישית', 'מארז מתנה'], design: ['עיצוב של חדר אחד', 'תוכנית עיצוב לבית'], brand: ['לוגו ושפה לעסק', 'עיצוב של דף אחד'], general: ['עבודה אחת, מההתחלה עד הסוף', 'חבילה של 3'] };
+const goodsOf = (a) => GOODS[/גרפי|לוגו|מיתוג|אתרים/.test(a.field) ? 'brand' : fieldOf(a).id] || GOODS.general;
 export const offerIdeas = (a) => {
   const [many, one] = train(a) ? ['אימונים אישיים', 'האימון הראשון'] : ['פגישות אישיות', 'הפגישה הראשונה'];
   const him = train(a);
   return {
-    what: [many, 'ליווי אישי'],
+    what: byMeeting(a) ? [many, 'ליווי אישי'] : goodsOf(a),
     count: [['8', '8, חודשיים'], ['12', '12, שלושה חודשים']], // once a week
     price: [],
     safe: byMeeting(a) ? [`${one} לא ${him ? 'מתאים' : 'מתאימה'}? מחזירים את כל הכסף`, `משלמים רק אחרי ${one}`] : ['לא אהבת? מחזירים את כל הכסף', 'משלמים רק אחרי שמקבלים'],
