@@ -78,7 +78,7 @@ export async function reactAI(round, a, said, rows) {
 
 // One answer to one question. fixed = the decision was already made by the rules of the game (the audience, the offer).
 export async function judgeAI({ kind, who, question, v, a, second, fixed }) {
-  const goal = { who: 'אדם אחד שאפשר לדמיין, ולא קבוצה רחבה', offer: 'מה מקבלים, כמה מפגשים אם זה שירות במפגשים, מחיר במספר, ומה קורה אם זה לא עובד', where: 'מקום אחד וממשי שבו פוגשים את הלקוחות האלה', think: 'שאלה טובה ללקוח שאמר "אני אחשוב על זה". לא לחץ ולא הנחה' }[kind];
+  const goal = { field: 'במה העסק עוסק, בכמה מילים ברורות', who: 'אדם אחד שאפשר לדמיין, ולא קבוצה רחבה', offer: 'מה מקבלים, כמה מפגשים אם זה שירות במפגשים, מחיר במספר, ומה קורה אם זה לא עובד', where: 'מקום אחד וממשי שבו פוגשים את הלקוחות האלה', think: 'שאלה טובה ללקוח שאמר "אני אחשוב על זה". לא לחץ ולא הנחה' }[kind];
   const out = await call({
     ms: 9000,
     system: `כריש who=${who} שאל: "${question}". תשובה טובה היא: ${goal}.

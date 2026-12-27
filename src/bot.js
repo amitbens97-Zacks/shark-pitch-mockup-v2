@@ -53,7 +53,7 @@ export function Bot({ s, onNext }) {
       <div class="mx-auto flex h-[460px] w-full max-w-[340px] flex-col overflow-hidden rounded-[30px] border-[9px] border-ink bg-white shadow-[0_24px_50px_-26px_rgba(45,62,102,.55)]">
         <div class="wa-head flex h-14 shrink-0 items-center gap-2 px-2.5">
           <${Icon} name="arrow-right" size=${18} />
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white font-display text-[15px] font-black text-[#075e54]">${biz.name[0]}</span>
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white font-display text-[15px] font-black text-[#075e54]">${(biz.name || biz.field || 'ש')[0]}</span>
           <span class="min-w-0 flex-1 leading-tight"><b class="block truncate text-[15px]">${biz.title}</b><small class="block truncate text-[11.5px] opacity-80">${typing ? 'מקליד...' : 'עסק · עונה מיד'}</small></span>
         </div>
         <div ref=${box} class="wa-screen thin-scroll flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2.5">

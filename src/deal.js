@@ -2,7 +2,7 @@
 //   plan    - "התוכנית העסקית שלך", the end of step 5: only the core product next to the basket he built
 //   month   - the "שבוע מושלם" board grown to 4 weeks, from step 6 on, packed by the hours he gives it; one
 //             slider moves the first-paying-client date. Who paid goes on to step 6 from here.
-//   bot     - (bot.js) and deal: only for whoever said "לא עכשיו" to the first offer (preview.js)
+//   bot     - (bot.js) and deal: only for whoever said "לא עכשיו" to the first offer (offer.js)
 //   PayDialog - the payment, opened on top of the offer he is looking at; then the welcome.
 // All numbers in code; the model writes only lines.
 import { html, useState, useEffect, useMemo, Icon, cx, money, confetti } from './lib.js';
@@ -205,7 +205,7 @@ export function Welcome({ s, hours, done, onNext, onHome }) {
   useEffect(() => confetti('chapter'), []);
   return html`<div class="mx-auto flex min-h-full max-w-[720px] flex-col items-center justify-center gap-4 px-5 py-8 text-center">
     <${Duo} mood="happy" />
-    <h1 class="fb-h1 text-[34px] md:text-[42px]">שותפים, <span class="fb-marker">${bizOf(s).name}</span>.</h1>
+    <h1 class="fb-h1 text-[34px] md:text-[42px]">${bizOf(s).name ? html`שותפים, <span class="fb-marker">${bizOf(s).name}</span>.` : html`<span class="fb-marker">שותפים.</span>`}</h1>
     <p class="-mt-1 text-[19px] font-bold">מכאן עושים את זה ביחד.</p>
     <p class="text-[18px] text-ink-2">${base ? 'השלבים הראשונים כבר מלאים בחצי, מהפיץ\' שלנו.' : `מתחילים בשבוע 1: ${weeks[0].tasks.map((t) => t.t).join(', ')}.`}</p>
     <div class="flex flex-wrap justify-center gap-3">

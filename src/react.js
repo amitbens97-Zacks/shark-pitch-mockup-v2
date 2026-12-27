@@ -54,7 +54,7 @@ const WHY_SAY = [
   [/יחס אישי|מקצועי|שירות|איכות|אכפת|הכי טוב|אמינ|אוהב|אהבה|מסור|סבלנ|זמינ|טובה?$/, (v) => ({ t: `${q(v)}. את זה אומרים לי כולם.`, mood: 'doubt' })],
 ];
 function alone(id, a) {
-  if (id === 'hi') return { who: 2, ...(mash(a.field || '') ? { t: 'לא הבנתי מה העסק. נקשיב.', mood: 'doubt' } : { t: `${short(a.field, 24).replace(/\.+$/, '')}. ${FIELD_SAY[fieldOf(a).id]}` }) };
+  if (id === 'hi') return { who: 2, ...(!a.field ? { t: 'עוד לא אמרת מה העסק. נקשיב.', mood: 'doubt' } : mash(a.field) ? { t: 'לא הבנתי מה העסק. נקשיב.', mood: 'doubt' } : { t: `${short(a.field, 24).replace(/\.+$/, '')}. ${FIELD_SAY[fieldOf(a).id]}` }) };
   if (id === 'who') {
     const v = whoOf(a.who);
     const no = sharpen('who', a.who, a);
@@ -136,6 +136,10 @@ export function judge(kind, v, a, second) {
     const why = !v ? 'אני מחכה.' : dunno(v) ? 'אם לך לא ברור מי זה, גם לו לא.' : mash(v) ? 'לא הבנתי מי זה.' : EVERY.test(v) ? `${q(v)} זה אף אחד.` : `${q(v)} עדיין רחב לי.`;
     return { say: second ? (v ? why : 'אז אתה עוד לא יודע מי זה.') : `${why} תתאר אדם אחד. מה קורה לו עכשיו?` };
   }
+  if (kind === 'field') {
+    if (v && !unclear(v)) return { ok: true, v, say: `${q(v, 32)}. עכשיו אפשר להתחיל.` };
+    return { say: second ? 'אם אני לא מבין מה זה, אני לא קונה.' : v ? 'לא הבנתי. במה העסק עוסק, בשתי מילים?' : 'אני מחכה. במה העסק עוסק, בשתי מילים?' };
+  }
   if (kind === 'offer') {
     // The tries add up: first the price, and then what happens if it does not work.
     const whole = (unclear(v) && !/\d/.test(v)) || /^(אני|אנחנו) (הכי|מקצועי|מעולה|טוב)/.test(v) ? a.offer : addUp(a.offer, v, a);
@@ -153,7 +157,7 @@ export function judge(kind, v, a, second) {
 
 // ---------- the decision ----------
 // One is always in. Two only with a precise audience AND a really good offer (Amit). The others have a condition,
-// taken from what was missing in THIS pitch, and every condition is something the system builds (NEEDS, same who).
+// taken from what was missing in THIS pitch, and every condition is something the system builds (offer.js, same who).
 export function verdictOf(a, said = {}) {
   const broad = !!sharpen('who', a.who, a);
   const strong = strongOffer(a);

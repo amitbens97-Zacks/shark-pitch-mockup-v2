@@ -31,7 +31,7 @@ function asksFor(s) {
   return [
     { q: 'יש לי פגישה עוד 10 דקות. מה להגיד?', bot: `שלושה דברים, ונכנסים:\n1. לפתוח בבעיה: "${l.open}"\n2. להקשיב.\n3. לסיים ככה: "${l.close}"\nבהצלחה. לספר לי אחר כך איך היה.` },
     { q: 'שאלו אותי: למה דווקא אצלך?', bot: `להגיד ככה:\n"${reply}"\nואז לשאול: מה הכי חשוב לך לדעת לפני שמחליטים?` },
-    { q: 'שלח לי את הפיץ\' שלי', bot: BEATS.map((x) => l[x.id]).join('\n') },
+    { q: 'שלח לי את הפיץ\' שלי', bot: BEATS.map((x) => l[x.id]).filter(Boolean).join('\n') },
     { q: 'מה הצעד הבא שלי?', bot: s.price ? 'להמשיך מאיפה שעצרנו ב-FlowBiz. כל מה שכתבנו כבר שם.' : `לקבוע מחיר. זה בשלב 3, "סל מוצרים", כ-7 דקות.` },
   ];
 }
@@ -70,8 +70,8 @@ function Chat({ s, msgs, setMsgs }) {
   };
   useEffect(() => {
     if (msgs.length) return;
-    setMsgs([{ side: 'out', text: `היי כריש, זה ${b.name}. הפיץ' שלי: ${CODE}` }]);
-    answer(`היי ${b.name}! הפיץ' שלך אצלי, עם כל מה שתיקנו. אני כאן בכל שעה. עם מה מתחילים?`);
+    setMsgs([{ side: 'out', text: `היי כריש${b.name ? `, זה ${b.name}` : ''}. הפיץ' שלי: ${CODE}` }]);
+    answer(`היי${b.name ? ` ${b.name}` : ''}! הפיץ' שלך אצלי, עם כל מה שתיקנו. אני כאן בכל שעה. עם מה מתחילים?`);
   }, []);
   const left = asks.filter((x) => !msgs.some((m) => m.text === x.q));
   const busy = typing || msgs.at(-1)?.side !== 'in';
@@ -118,7 +118,7 @@ export function WaDialog({ s, on, onAdd, onClose, msgs, setMsgs }) {
             ${!small && html`<span class="relative mx-auto grid h-[184px] w-[184px] place-items-center rounded-2xl bg-white p-3 ring-1 ring-line" role="img" aria-label="קוד QR לדוגמה"><span class="wa-qr block h-full w-full"></span><span class="absolute grid h-14 w-14 place-items-center rounded-full bg-white"><${SharkAvatar} size=${46} /></span></span>`}
             <div>
               <ol class="mb-4 space-y-2.5 text-[17px] font-semibold">${[small ? 'לפתוח את ווצאפ בכפתור' : 'לסרוק את הקוד בטלפון', 'לשלוח את ההודעה המוכנה', 'זהו. אני עונה, והפיץ\' כבר אצלי'].map((t, i) => html`<li key=${t} class="flex items-center gap-2.5"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 font-display text-[14px] font-black text-white">${i + 1}</span>${t}</li>`)}</ol>
-              <p class="wa-bubble wa-out mb-4 !max-w-full w-fit !text-[15px]">היי כריש, זה ${name}. הפיץ' שלי: ${CODE}</p>
+              <p class="wa-bubble wa-out mb-4 !max-w-full w-fit !text-[15px]">היי כריש${name ? `, זה ${name}` : ''}. הפיץ' שלי: ${CODE}</p>
               <div class="flex flex-wrap items-center gap-3">
                 <button type="button" onClick=${add} class=${cx('inline-flex h-12 items-center gap-2 rounded-xl px-5 text-[17px] font-bold cursor-pointer max-md:w-full max-md:justify-center', GREEN)}><${Icon} name="send" size=${18} />${small ? 'לפתוח את ווצאפ' : 'שלחתי'}</button>
                 <${Button} variant="text" onClick=${onClose}>אחר כך<//>

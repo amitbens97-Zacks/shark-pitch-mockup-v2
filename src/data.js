@@ -1,13 +1,13 @@
 // "הפיץ' לכריש": one story in three acts (order and content approved by Amit, 22.12).
 // The problem it solves: "אני טוב במה שאני עושה, אבל אין לי מספיק לקוחות, ואני לא יודע למה".
-//   1. Signup → 5 short questions → the stage, ALONE, in the visitor's own words. The sharks ask, and every question
+//   1. Signup → the questions, as a chat, each one can be skipped → the stage, ALONE, in the visitor's own words. The sharks ask, and every question
 //      gets two tries. After the second miss the partner gets up from their table and swims over to his side.
 //      They leave the room and get ready together (prep.js): why a precise audience matters, a direction HE chooses
 //      and develops, and the offer. Then they go in again, together → usually one is in, and the others have a
 //      condition: something the system builds with him.
 //      The partner never does it for him: he explains, offers, and answers. The visitor chooses and writes.
-//      Then: what we build for each condition (NEEDS) → one message to a real person, today.
-//   2. The partner's offer: all 12, shown one by one, for 1 ₪, and the payment opens on that same screen.
+//      Then: his offer on one page (mine.js) → one message to a real person, today.
+//   2. The partner's offer: three things of value, one for each shark's question, for 1 ₪ (offer.js).
 //   3. Building: the steps, already filled from the pitch (known.js), the business plan and the plan for the month.
 //      "לא עכשיו" on the offer → the two free chapters stay open, and the offer waits on the home page and comes
 //      back at the end of step 5 (plan → month → bot → deal).
@@ -74,11 +74,12 @@ export const picks = (id, v) => {
 export const joinHe = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${/^[א-ת]/.test(l.at(-1)) ? 'ו' : 'ו-'}${l.at(-1)}`);
 const optOf = (t) => WHY.find((o) => o.t === t);
 const forWho = (v) => clean(v).replace(/^ל(?=כל |כולם)/, '');
-const hiOf = (a) => `היי, אני ${clean(a.name)}, ויש לי עסק של ${clean(a.field)}.`;
-const whySay = (a) => joinHe(picks('why', a.why).map((w) => optOf(w)?.say || w));
+// Every question can be skipped, so each part is said only when it is there.
+const hiOf = (a) => `היי${clean(a.name) ? `, אני ${clean(a.name)}` : ''}${clean(a.field) ? `, ויש לי עסק של ${clean(a.field)}` : ''}.`;
+export const whySay = (a) => joinHe(picks('why', a.why).map((w) => optOf(w)?.say || w));
 // Round 1: exactly what the visitor wrote, nothing improved.
 export const firstLines = (a) => ({
-  hi: a.name && a.field ? hiOf(a) : '',
+  hi: hiOf(a),
   who: a.who ? `זה בשביל ${forWho(a.who)}.` : '',
   offer: a.offer ? `מה מקבלים? ${clean(a.offer)}.` : '',
   why: a.why ? `למה דווקא אצלי? ${whySay(a)}.` : '',
@@ -96,7 +97,7 @@ export function scriptOf(a) {
     open: a.pain ? sayOfPain(a.pain, a.who) || `הבעיה שחוזרת אצל הלקוחות שלי: ${clean(a.pain)}.` : '',
     what: `זה בשביל ${forWho(a.who)}.`,
     offer: a.offer ? `מה מקבלים? ${clean(a.offer)}.` : '',
-    why: `למה דווקא אצלי? ${whySay(a)}.${pro && isDemoField(a) ? ' ברור לי מה מאמן בודק כשהוא בוחר הרכב.' : ''}`,
+    why: a.why ? `למה דווקא אצלי? ${whySay(a)}.${pro && isDemoField(a) ? ' ברור לי מה מאמן בודק כשהוא בוחר הרכב.' : ''}` : '',
     close: isDemoField(a) ? 'ההורים לא קונים אימונים. הם קונים את השבת שבה הבן עולה בהרכב.' : closeOf(a),
   };
 }
@@ -149,7 +150,7 @@ export function partsOf(t) {
   const own = n?.[1] && (n.index === 0 ? what.slice(n[0].length) : what.replace(new RegExp(`,? ${n[1]} מפגשים$`), ''));
   return { what: clean(own || what), count: n?.[1] || '', price: (first.match(MONEY)?.[1] || '').replace(/,+$/, ''), safe };
 }
-const withCount = (what, count) => {
+export const withCount = (what, count) => {
   [what, count] = [clean(what), clean(count)];
   if (!what || !count) return what;
   const has = what.match(COUNT);
@@ -177,7 +178,7 @@ export const eachOf = (a, { count, price }) => {
 export const PRICE_NOTE = (a) => (isDemoField(a) ? 'מחיר שוק לתוכנית כזאת: 1,800-3,900 ₪. את המחיר קובע אתה.' : 'מספר שנוח לך להגיד בקול. בשלב 3 נבדוק אותו מול השוק.');
 
 // ---------- the questions of the sharks (Amit 22.12): alone, two tries for each ----------
-// who (index 0) if the audience is broad → offer (2) if something is missing in it → the next customer (1), always.
+// the field if it was skipped → who (index 0) if the audience is broad → offer (2) if something is missing in it → the next customer (1), always.
 // A good answer moves on to the next one. Two misses = the partner gets up. In the system the model judges.
 // "איפה פוגשים ___ כאלה?": his own audience. Children are met through their parents.
 const whereAsk = (raw) => {
@@ -192,6 +193,7 @@ export function questionsOf(raw) {
   const gap = offerGap(raw.offer, raw);
   const priced = MONEY.test(raw.offer || '');
   return [
+    unclear(raw.field) && { who: 1, kind: 'field', ask: 'רגע. מה העסק שלך עושה, בעצם?' }, // skipped, or not clear
     sharpen('who', raw.who, raw) && { who: 0, kind: 'who', ask: unclear(raw.who) ? 'אז מי הלקוח שלך, בדיוק?' : `"${clean(raw.who)}" זה רחב מדי. מי זה, בדיוק?` },
     gap && { who: 2, kind: 'offer', ask: gap === 'safe' ? 'ואם אני משלמת, וזה לא עובד?' : gap === 'price' ? 'ובכמה זה?' : `${unclear(raw.offer) ? 'עוד לא הבנתי מה מקבלים.' : `"${clean(raw.offer)}" זה עוד כללי.`} ${byMeeting(raw) ? (priced ? 'כמה מפגשים מקבלים?' : 'כמה מפגשים, ובכמה?') : 'מה מקבלים, ובכמה?'}` },
     NEXT(raw),
@@ -268,14 +270,6 @@ export const ADVICE = {
 };
 export const DEMO_SAID = { where: { t: 'קבוצות הווצאפ של ההורים במחלקה' } };
 
-// ---------- what the system builds for each condition (12 products, step = BUILT in preview.js) ----------
-// who = the shark who asks for it, goal = what it is for, g = what each one gives.
-export const NEEDS = [
-  { who: 0, goal: 'שיהיה ברור למי זה', yes: 'כי ברור למי זה.', items: [{ step: 4, icon: 'target', t: 'נישה מדויקת', g: 'הלקוח שבאמת קונה' }, { step: 7, icon: 'message-circle', t: 'מסרים שמוכרים', g: 'המילים שגורמות לו לעצור' }, { step: 6, icon: 'palette', t: 'שם ולוגו', g: 'עסק שזוכרים' }, { step: 9, icon: 'smartphone', t: 'דף נחיתה', g: 'מסביר ומוכר, גם בלילה' }] },
-  { who: 2, goal: 'שיהיה קשה להגיד לך לא', yes: 'כי ההצעה חזקה.', items: [{ step: 8, icon: 'gift', t: 'הצעה מנצחת', g: 'עם בונוסים ואחריות' }, { step: 3, icon: 'package', t: 'סל מוצרים עם מחירים', g: 'מה מוכרים, ובכמה' }, { step: 5, icon: 'chart-column', t: 'תוכנית עסקית', g: 'כמה נשאר בסוף החודש' }, { step: 12, icon: 'mic', t: 'אימון לשיחות מכירה', g: 'לפני השיחה האמיתית' }] },
-  { who: 1, goal: 'שיגיעו לקוחות', yes: '', items: [{ step: 11, icon: 'footprints', t: 'תוכנית לכל שבוע', g: 'מה עושים ביום ראשון' }, { step: 10, icon: 'calendar-days', t: 'תוכן לכל החודש', g: 'פוסטים מוכנים מראש' }, { step: 13, icon: 'bot', t: 'בוט לווצאפ', g: 'עונה כשאין לך זמן' }, { step: 14, icon: 'users', t: 'ניהול לקוחות', g: 'אף פנייה לא נופלת' }] },
-];
-
 // ---------- one message to a real person, today: the condition of the third shark ----------
 // Three kinds of people, by what is happening today. It never sells: it asks one thing that is easy to answer.
 export const SEND_TO = {
@@ -292,7 +286,7 @@ export function messageOf(a, to, kind, tone = '') {
   const hey = n ? `היי ${n}` : 'היי';
   const hi = tone === 'warm' ? `${hey}, מה שלומך? יש לי משהו לספר לך.` : `${hey}, מה שלומך?`;
   // The business comes first: it exists, and it has something to sell (Amit 22.12).
-  const biz = PERSON.test(clean(a.field)) ? `הקמתי עסק חדש. אני ${clean(a.field).replace(/^אני /, '')}` : `הקמתי עסק חדש ל${clean(a.field)}`;
+  const biz = PERSON.test(clean(a.field)) ? `הקמתי עסק חדש. אני ${clean(a.field).replace(/^אני /, '')}` : `הקמתי עסק חדש${clean(a.field) ? ` ל${clean(a.field)}` : ''}`;
   const p = partsOf(a.offer);
   const thing = withCount(p.what, byMeeting(a) ? p.count : '') || clean(a.field);
   const you = 'וישר חשבתי עליך.';
@@ -350,9 +344,9 @@ export const PREP_ASK = {
 export const objectionOf = (a) =>
   isDemoField(a)
     ? { q: 'הוא כבר מתאמן בקבוצה 3 פעמים בשבוע. בשביל מה עוד?', reply: 'בקבוצה המאמן מסתכל על 20 ילדים. אצלי כל האימון עליו.' }
-    : { q: 'יש עוד הרבה שעושים את זה. למה דווקא אצלך?', reply: `כי יש לי משהו שאין להם: ${joinHe(picks('why', a.why).slice(0, 2)) || 'ניסיון שאין לאחרים'}.` };
+    : { q: 'יש עוד הרבה שעושים את זה. למה דווקא אצלך?', reply: a.why ? `כי יש לי משהו שאין להם: ${joinHe(picks('why', a.why).slice(0, 2))}.` : `כי זה נבנה בדיוק בשביל ${forWho(a.who)}.` };
 
-// The demo's photo (preview.js).
+// The demo's photo (offer.js, kits.js).
 export const HERO = 'https://images.unsplash.com/photo-1526232761682-d26e03ac148e?w=700&q=70&auto=format&fit=crop';
 
 // ---------- act 2: the base of the business (free chapters) ----------

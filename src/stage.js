@@ -186,7 +186,8 @@ export function Alone({ raw, over = false, from = null, hold = false, onMet, onA
   const [tries, setTries] = useState(0);
   const [text, setText] = useState('');
   const [ph, setPh] = useState(over ? 'here' : 'line'); // line | try | wait | up | swim | here
-  const w = useWords(SHOW.alone, useRef(firstLines(raw)).current);
+  const [show] = useState(() => SHOW.alone.filter((id) => firstLines(raw)[id])); // what was skipped is not said
+  const w = useWords(show, useRef(firstLines(raw)).current);
   const later = useLater();
   useEnter();
   const [doors, setDoors] = useState(!over && !from);
@@ -199,7 +200,7 @@ export function Alone({ raw, over = false, from = null, hold = false, onMet, onA
   const chair = useRef();
   const place = useRef();
   const seatWon = useRef(false); // he answered everything alone
-  const lastLine = w.at === SHOW.alone.length - 1;
+  const lastLine = w.at === show.length - 1;
   const ticking = !hold && started && (ph === 'try' ? !text.trim() : ph === 'line' && !(w.spoken && lastLine));
   const clock = useClock({ start: CLOCK.start, ticking, spotKey: w.at, onZero: ph === 'try' ? () => answer('') : null, onRescue: () => setSpeak({ who: 1, t: 'לא עוצרים באמצע. עוד קצת זמן.' }) });
   const cur = qs[q];
@@ -253,7 +254,7 @@ export function Alone({ raw, over = false, from = null, hold = false, onMet, onA
     setSpeak({ who: cur.who, t: r.say });
     if (cur.kind === 'offer' && r.v) setA((x) => ({ ...x, offer: r.v }));
     if (r.ok) {
-      if (cur.kind === 'who') setA((x) => ({ ...x, who: r.v }));
+      if (cur.kind === 'who' || cur.kind === 'field') setA((x) => ({ ...x, [cur.kind]: r.v }));
       else if (cur.kind !== 'offer') setSaid({ [cur.kind]: { t: r.v } });
       setPh('wait');
       setMood({ who: cur.who, mood: 'smile' });
@@ -330,12 +331,12 @@ function Splash({ at }) {
 
 // ---------- together ----------
 // past = the finished round: coming back shows how it ended. from: 'decide' = straight to the decisions.
-export function Together({ a: given, said: before, lines: own, past = null, from = null, hold = false, wa = false, onWa, onAgain, onDone }) {
+export function Together({ a: given, said: before, lines: own, past = null, from = null, hold = false, wa = false, friend, onWa, onAgain, onDone }) {
   const [said, setSaid] = useState(before);
   const [a] = useState(() => heardOf(given, own)); // a line he changed in the prep counts
   const [ask] = useState(() => nextQuestion(a));
   const known = !!before[ask.kind]?.t; // already answered alone
-  const [show] = useState(() => SHOW.together.filter((x) => x !== ASK || !known));
+  const [show] = useState(() => SHOW.together.filter((x) => (x === ASK ? !known : { ...scriptOf(a), ...own }[x])));
   const [lines] = useState(() => ({ ...scriptOf(a), ...own }));
   const w = useWords(show, lines);
   const voice = useVoice('together', a, before, lines);
@@ -450,8 +451,8 @@ export function Together({ a: given, said: before, lines: own, past = null, from
   const ideas = weak ? bestAdvice(ask.kind, a, weak.v) : [];
   const helping = ph === 'help' || ph === 'give';
   return html`<${Room} met on duo=${helping ? 'alert' : 'happy'}
-    below=${ph === 'end' && html`<div class="mx-auto mt-3 grid w-full max-w-[820px] gap-3 md:grid-cols-2">
-      <${Challenge} a=${a} lines=${lines} game=${round.game} class="ring-2 ring-[#1fa855]/50" />
+    below=${ph === 'end' && html`<div class="mx-auto mt-3 grid w-full max-w-[900px] gap-3 md:grid-cols-[1.25fr_1fr]">
+      <${Challenge} a=${a} lines=${lines} game=${round.game} friend=${friend} class="ring-2 ring-[#1fa855]" />
       <${WaCard} on=${wa} onOpen=${() => onWa(round)} class="rise" />
     </div>`} hint=${ph === 'line'} stack=${ph === 'ask' || helping}
     clock=${ph === 'line' && html`<${Clock} left=${clock.left} hurry=${started && clock.left <= 10} waits=${clock.waits} />`}
@@ -487,7 +488,7 @@ export function Together({ a: given, said: before, lines: own, past = null, from
             ? html`<div class="flex flex-wrap items-center gap-3">
                 <p class="min-w-0 flex-1 basis-[260px] text-[17px] font-semibold leading-snug md:text-[19px]"><b class="block font-display text-[24px] font-black md:text-[29px]">${two ? 'שניים בפנים!' : 'אחד בפנים!'}</b>${two ? 'לשלישי יש תנאי אחד. נעמוד גם בו.' : 'לשניים האחרים יש תנאי. נעמוד גם בהם.'}</p>
                 ${past && html`<${Button} variant="text" onClick=${onAgain}>להציג שוב<//>`}
-                <${Button} data-go onClick=${() => onDone(round)} class="max-md:w-full">מה צריך בשביל זה?<${Icon} name="arrow-left" size=${20} /><//>
+                <${Button} data-go onClick=${() => onDone(round)} class="max-md:w-full">ההצעה שלי<${Icon} name="arrow-left" size=${20} /><//>
               </div>`
             : html`<p class="font-display text-[23px] font-black md:text-[27px]">הם מחליטים...</p>`}
   <//>`;

@@ -1,4 +1,4 @@
-// The logo drafts of the simulations (sims.js): one drawn mark for each field, in the colors of its kit (kits.js).
+// The logo drafts of the simulations (offer.js): one drawn mark for each field, in the colors of its kit (kits.js).
 // In the system step 6 really makes the logo. c = [dark, accent, third].
 import { html } from './lib.js';
 

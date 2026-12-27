@@ -1,40 +1,43 @@
-// "הפיץ' לכריש" mockup: signup → 5 questions → the stage, alone (stuck twice, and a shark swims over to your side) → the
-// prep, only the two of you → the stage again, together (who is in) → what each condition needs → one message for today → the offer (all of it for 1 ₪, payment on
+// "הפיץ' לכריש" mockup: signup → the questions, as a chat → the stage, alone (stuck twice, and a shark swims over to your side) → the
+// prep, only the two of you → the stage again, together (who is in) → his offer on one page → one message for today → the partner's offer (three things of value for 1 ₪, payment on
 // the same screen) → the steps, already filled.
 // Link params: ?screen=<id> (see JUMPS in devnotes.js), ?embed = phone layout.
 // Shift+D opens the developer notes and the jumps. "?" in the top bar = the shark's explanation.
 import { html, render, useState, useEffect, useRef, Icon, cx } from './lib.js';
 import { Logo, Toast, PartnerBubble } from './components.js';
 import { EXPLAIN, ExplainButton, SharkTalk } from './explain.js';
-import { Start, Build, Duo, NoBiz } from './pitch.js';
-import { BigOffer } from './preview.js';
+import { Start, Duo, NoBiz } from './pitch.js';
+import { IntroChat, INTRO_END } from './intro.js';
+import { BigOffer } from './offer.js';
+import { Mine } from './mine.js';
+import { friendOf } from './sharecard.js';
 import { Alone, Together } from './stage.js';
 import { Prep } from './prep.js';
-import { Result, Today } from './solve.js';
+import { Today } from './solve.js';
 import { Home, Step2, Step3, Step4, Step5, Finish, fireStep } from './check.js';
 import { Plan, Month, Deal, PayDialog, Welcome } from './deal.js';
 import { Bot } from './bot.js';
 import { DevPanel } from './devnotes.js';
 import { WaDialog } from './wa.js';
 import { bizOf } from './known.js';
-import { CHECKS, STEP5, HOURS, DEMO_RAW, DEMO_PITCH, DEMO_HOW, DEMO_SAID, PITCH_Q, scriptOf, partsOf, offerOf } from './data.js';
+import { CHECKS, STEP5, HOURS, DEMO_RAW, DEMO_PITCH, DEMO_HOW, DEMO_SAID, scriptOf, partsOf, offerOf } from './data.js';
 import { verdictOf } from './react.js';
 import { EMBED, IS_PHONE, readView, saveView, writeHandoff, takeHandoff, applyPhoneViewport, ViewToggle, PhonePreview } from './viewswitch.js';
 
 const params = new URLSearchParams(location.search);
 const ACT = {
-  pitch: 1, nobiz: 1, q: 1, alone: 1, prep: 1, together: 1, result: 1, today: 1,
+  pitch: 1, nobiz: 1, q: 1, alone: 1, prep: 1, together: 1, mine: 1, today: 1,
   offer: 2, welcome: 2,
   home: 3, s2: 3, s3: 3, s4: 3, s5: 3, plan: 3, month: 3, bot: 3, deal: 3,
 };
-const ACT_NAME = { 1: 'הפיץ\' שלך לכרישים', 2: 'ההצעה של הכריש', 3: 'בונים את העסק' };
+const ACT_NAME = { 1: 'הפיץ\' שלך לכרישים', 2: 'בונים ביחד', 3: 'העסק שלך' };
 // Windows that open on top of a screen, and names from older links.
-const ALIAS = { wa: 'today', pay: 'offer', later: 'home', preview: 'offer', all: 'offer', signup: 'pitch', stage: 'alone', stuck: 'alone', swim: 'alone', fix: 'prep', write: 'prep', prepoffer: 'prep', pitch2: 'prep', decide: 'together', ended: 'together' };
+const ALIAS = { wa: 'today', pay: 'offer', later: 'home', preview: 'offer', all: 'offer', result: 'mine', signup: 'pitch', stage: 'alone', stuck: 'alone', swim: 'alone', fix: 'prep', write: 'prep', prepoffer: 'prep', pitch2: 'prep', decide: 'together', ended: 'together' };
 // Where "חזרה" goes when the screen was opened from a link, with nothing behind it: [screen, sub].
 const STAGE_FROM = { stuck: 'try', swim: 'swim', decide: 'decide' }; // jumps into the middle of it
-const SUB = { prepoffer: 1, pitch2: 2, ended: 1 };
+const SUB = { q: 1, prepoffer: 1, pitch2: 2, ended: 1 };
 const PREV = {
-  q: ['pitch', 1], nobiz: ['q', 0], alone: ['q', PITCH_Q.length - 1], prep: ['alone', 1], together: ['prep', 2], result: ['together', 1], today: ['result'], offer: ['today'],
+  q: ['pitch'], nobiz: ['q', 0], alone: ['q', INTRO_END], prep: ['alone', 1], together: ['prep', 2], mine: ['together', 1], today: ['mine'], offer: ['today'],
   s2: ['home'], s3: ['s2'], s4: ['s3'], s5: ['s4'], plan: ['s5'], month: ['plan'], bot: ['month'], deal: ['bot'],
 };
 const TWO_ENDS = ['alone', 'together']; // sub 1 = how it ended
@@ -62,8 +65,9 @@ const DEMO_DATA = {
 };
 // raw = the answers of round 1, untouched; stuck = the question he missed twice; a = after the prep; said = the answers that are not a line in the pitch;
 // met = the partner crossed to this side; edits = what was corrected inside a step; wa = the shark is on WhatsApp.
-const EMPTY = { raw: null, stuck: null, met: false, to: '', sent: false, a: {}, lines: null, game: null, said: {}, edits: {}, wa: false, basketReady: false, price: null, goal: null, stage: null, hours: null, basket: [], drafts: [], cash: null, offFixed: [], allSeen: false };
+const EMPTY = { raw: null, stuck: null, met: false, to: '', sent: false, a: {}, lines: null, game: null, said: {}, edits: {}, wa: false, basketReady: false, price: null, goal: null, stage: null, hours: null, basket: [], drafts: [], cash: null, offFixed: [] };
 
+const friend = friendOf(params); // he came from somebody's result
 function App({ view: shellView, onViewChange }) {
   const handoff = useRef(takeHandoff()).current;
   const start = handoff?.screen || (ACT[params.get('screen')] || ALIAS[params.get('screen')] ? params.get('screen') : 'pitch');
@@ -109,7 +113,6 @@ function App({ view: shellView, onViewChange }) {
     setFinish(null);
     sid.current = Math.random().toString(36).slice(2); // a fresh start: nothing of the old trail is behind it
     navRef.current = { ...navRef.current, depth: 0 };
-    const whole = id === 'all';
     setWa(id === 'wa');
     setPay(id === 'pay');
     setWaMsgs([]);
@@ -126,7 +129,6 @@ function App({ view: shellView, onViewChange }) {
     else if (ACT[id] < 3 || id === 'home') setS(pitched);
     else setS(DEMO_DATA);
     setDone(['plan', 'month', 'bot', 'deal'].includes(id) ? CHECKS.map((c) => c.id) : []);
-    if (whole) set({ allSeen: true });
     if (id === 's2') set({ hours: null });
     if (id === 's3') (setDone(['biz']), set({ price: null, basket: [], basketReady: false }));
     if (id === 's4') (setDone(['biz', 'price']), set({ drafts: [] }));
@@ -170,6 +172,7 @@ function App({ view: shellView, onViewChange }) {
     const q = new URLSearchParams();
     q.set('screen', screen === 'home' && deal !== 'paid' ? 'later' : screen);
     if (EMBED) q.set('embed', '1');
+    if (friend) (q.set('from', friend.name), q.set('in', friend.n));
     history.replaceState(history.state, '', `${location.pathname}?${q}`);
     document.querySelector('main')?.scrollTo(0, 0);
   }, [screen, sub]);
@@ -205,9 +208,9 @@ function App({ view: shellView, onViewChange }) {
   const later = () => (setDeal('later'), go('home'), notify('ההצעה נשארת בדף הבית. בלי לחץ.'));
   // Built only when it is open, so a screen that fails can never freeze another one.
   const body = {
-    pitch: () => html`<${Start} sub=${sub} known=${s.a.name} onSub=${() => go('pitch', 1)} onDone=${(name) => (set({ a: { ...s.a, name } }), go('q'))} />`,
-    q: () => html`<${Build} a=${s.a} setA=${(a) => set({ a })} i=${sub} setI=${(k) => go('q', k)} onDone=${(a) => {
-      const raw = { ...a, pain: undefined, how: undefined };
+    pitch: () => html`<${Start} friend=${friend} onDone=${(name) => (set({ a: { ...s.a, name } }), go('q', name ? 1 : 0))} />`,
+    q: () => html`<${IntroChat} key=${nav.sid} a=${s.a} setA=${(a) => set({ a })} i=${sub} setI=${(k) => go('q', k)} onDone=${() => {
+      const raw = { ...s.a, pain: undefined, how: undefined };
       set({ raw, a: raw, said: {}, lines: null, game: null, met: false });
       setFrom(null);
       go('alone');
@@ -215,10 +218,10 @@ function App({ view: shellView, onViewChange }) {
     nobiz: () => html`<${NoBiz} onBack=${back} />`,
     alone: () => html`<${Alone} key=${`${nav.sid}${sub}${from}`} raw=${s.raw} over=${!!sub} from=${sub ? null : from} hold=${explain.screen === 'alone'} onMet=${() => set({ met: true })} onAgain=${() => (setFrom(null), set({ met: false, a: s.raw, said: {}, lines: null, game: null }), go('alone', 0, { replace: true }))} onDone=${(r) => (r && set({ ...r, lines: null, game: null }), mark(), go('prep'))} />`,
     prep: () => html`<${Prep} key=${`${nav.sid}${sub}`} s=${s} sub=${sub} onSub=${(k) => go('prep', k)} set=${set} onDone=${() => (setFrom(null), set({ game: null, a: { ...s.a, how: s.a.how || offerOf({ ...partsOf(s.a.offer), price: '', safe: '' }) || undefined } }), go('together'))} />`,
-    together: () => html`<${Together} key=${`${nav.sid}${sub}${from}`} a=${s.a} said=${s.said} lines=${s.lines || {}} past=${sub ? s.game : null} from=${sub ? null : from} hold=${explain.screen === 'together'} wa=${s.wa} onWa=${(r) => (set(r), setWa(true))} onAgain=${() => (setFrom(null), set({ game: null }), go('together', 0, { replace: true }))} onDone=${(r) => (set(r), mark(), go('result'))} />`,
-    result: () => html`<${Result} a=${s.a} game=${s.game} onNext=${() => go('today')} />`,
-    today: () => html`<${Today} s=${s} to=${s.to} setTo=${(to) => set({ to })} sent=${s.sent} onSent=${() => set({ sent: true })} wa=${s.wa} onWa=${() => setWa(true)} onNext=${() => go('offer')} />`,
-    offer: () => html`<${BigOffer} key=${nav.sid} a=${s.a} said=${s.said} seen=${s.allSeen} onSeen=${() => s.allSeen || set({ allSeen: true })} onPay=${() => setPay(true)} onLater=${later} />`,
+    together: () => html`<${Together} key=${`${nav.sid}${sub}${from}`} a=${s.a} said=${s.said} lines=${s.lines || {}} past=${sub ? s.game : null} from=${sub ? null : from} hold=${explain.screen === 'together'} wa=${s.wa} friend=${friend} onWa=${(r) => (set(r), setWa(true))} onAgain=${() => (setFrom(null), set({ game: null }), go('together', 0, { replace: true }))} onDone=${(r) => (set(r), mark(), go('mine'))} />`,
+    mine: () => html`<${Mine} raw=${s.raw} a=${s.a} lines=${s.lines} onFix=${(offer) => ((a) => set({ a, lines: { ...s.lines, offer: scriptOf(a).offer } }))({ ...s.a, offer })} onNext=${() => go('today')} />`,
+    today: () => html`<${Today} s=${s} to=${s.to} setTo=${(to) => set({ to })} sent=${s.sent} onSent=${() => set({ sent: true })} friend=${friend} wa=${s.wa} onWa=${() => setWa(true)} onNext=${() => go('offer')} />`,
+    offer: () => html`<${BigOffer} key=${nav.sid} a=${s.a} said=${s.said} onPay=${() => setPay(true)} onLater=${later} />`,
     welcome: () => html`<${Welcome} s=${s} hours=${hours} done=${done} onNext=${() => (done.length < CHECKS.length ? go('s2') : step6())} onHome=${() => go('home')} />`,
     home: () => html`<${Home} s=${s} onWa=${() => setWa(true)} done=${done} deal=${deal} onOpen=${(n) => go(STEP_SCREEN[n])} onStep6=${step6} onDeal=${() => go(done.length === CHECKS.length ? 'deal' : 'offer')} />`,
     s2: () => html`<${Step2} ...${stepProps(2)} />`,

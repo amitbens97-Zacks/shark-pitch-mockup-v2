@@ -1,8 +1,8 @@
-// Act 1, the screens with no stage: signup, with the four sharks beside it → 5 short questions, no help on purpose →
+// Act 1, the screens with no stage: signup, with the four sharks beside it → the questions, as a chat (intro.js) →
 // the stage (stage.js) → the prep (prep.js) → the stage again → solve.js.
-import { html, useState, useEffect, useRef, Icon, PencilCheck, cx } from './lib.js';
+import { html, useState, Icon, PencilCheck, cx } from './lib.js';
 import { Button, SharkAvatar } from './components.js';
-import { PITCH_Q, DEMO_RAW, isDemoField, CHECKS } from './data.js';
+import { DEMO_RAW, CHECKS } from './data.js';
 import { Teaser } from './arena.js';
 
 // "הצד שלך": the visitor, and the place beside him. It waits empty until the partner swims into it.
@@ -40,68 +40,30 @@ export const Whisper = ({ children, mood = 'calm', class: cls = '' }) => html`<p
 </p>`;
 
 // ---------- the start = the signup ----------
-const FIELD = 'h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-4 text-[17px] focus:border-brand-600 focus:outline-none';
-// sub 0 = how to sign up, sub 1 = the name (kept by main.js, so "חזרה" works between them).
-export function Start({ sub, known, onSub, onDone }) {
-  const [way1, setHow] = useState(known ? 'google' : null); // google | mail
-  const [name, setName] = useState(known || '');
-  const how = sub ? way1 || 'google' : null;
-  const pick = (h) => (setHow(h), setName(known || (h === 'google' ? DEMO_RAW.name : '')), onSub());
-  const way = 'flex h-[52px] items-center justify-center gap-2.5 rounded-xl bg-white text-[17px] font-bold ring-[1.5px] ring-line hover:ring-brand-600 cursor-pointer';
-  return html`<div class="mx-auto grid min-h-full max-w-[1180px] items-center gap-6 px-4 py-5 md:grid-cols-[0.9fr_1.1fr] md:gap-10 md:px-8">
+// What he leaves with comes first (Amit 27.12). friend = somebody shared his result: { name, n }.
+const FIELD = 'h-[52px] w-full rounded-xl border-[1.5px] border-line bg-white px-4 text-[17px] focus:border-brand-600 focus:outline-none';
+export function Start({ friend, onDone }) {
+  const [mail, setMail] = useState(null); // null = not chosen
+  const way = 'flex h-[54px] items-center justify-center gap-2.5 rounded-xl bg-white text-[17.5px] font-bold ring-[1.5px] ring-line hover:ring-brand-600 cursor-pointer';
+  return html`<div class="mx-auto grid min-h-full max-w-[1180px] items-center gap-5 px-4 py-5 md:grid-cols-[0.95fr_1.05fr] md:gap-10 md:px-8">
     <div>
-      <p class="fb-eyebrow mb-2 max-md:hidden">FlowBiz · השותף העסקי שלך</p>
-      <h1 class="fb-h1 mb-3 text-[31px] leading-[1.14] md:text-[46px]">${how ? 'נעים להכיר.' : html`הלקוחות לא אומרים למה הם לא קנו. <span class="fb-marker">הכרישים יגידו.</span>`}</h1>
-      <p class="mb-5 text-[19px] text-ink-2">${how ? 'איך להציג אותך לכרישים?' : 'דקה אחת מולם, במילים שלך.'}</p>
-      ${!how
-        ? html`<div class="flex max-w-[400px] flex-col gap-2.5">
-            <button type="button" class=${way} onClick=${() => pick('google')}><span class="font-display text-[20px] font-black text-[#4285f4]">G</span>להירשם עם Google</button>
-            <button type="button" class=${way} onClick=${() => pick('mail')}><${Icon} name="mail" size=${19} class="text-brand-600" />להירשם עם אימייל</button>
-            <span class="mt-1 inline-flex items-center gap-1.5 text-[15px] font-semibold text-muted"><${Icon} name="clock" size=${16} />בחינם, כ-7 דקות</span>
-          </div>`
-        : html`<div class="rise max-w-[400px] space-y-3">
-            ${how === 'mail' && html`<input type="email" dir="ltr" class=${FIELD} placeholder="name@mail.com" aria-label="אימייל" />`}
-            <label class="block"><span class="mb-2 block text-[16px] font-bold">מה השם שלך?</span><input value=${name} onInput=${(e) => setName(e.target.value)} class=${FIELD} placeholder="השם הפרטי" /></label>
-            <div>
-              <p class="mb-2 text-[16px] font-bold">איך לפנות אליך?</p>
-              <div class="flex gap-2">${['אתה', 'את', 'אתם'].map((x) => html`<button key=${x} type="button" disabled=${!name.trim()} onClick=${() => onDone(name.trim())} class="h-12 flex-1 rounded-xl bg-white text-[17px] font-bold ring-[1.5px] ring-line hover:bg-brand-50 hover:ring-brand-600 cursor-pointer disabled:cursor-default disabled:opacity-45">${x}</button>`)}</div>
-              <p class="mt-2 text-[13px] text-muted">במוקאפ כל בחירה ממשיכה בלשון "אתה".</p>
-            </div>
-          </div>`}
+      ${friend
+        ? html`<h1 class="fb-h1 mb-3 text-[33px] leading-[1.12] md:text-[50px]">${friend.n ? `${friend.name}: ${friend.n} מתוך 3 כרישים בפנים.` : `${friend.name} מול 3 כרישים.`} <span class="fb-marker">וכמה אצלך?</span></h1>`
+        : html`<h1 class="fb-h1 mb-3 text-[33px] leading-[1.12] md:text-[50px]">7 דקות, ויש לך <span class="fb-marker">הצעה מוכנה ללקוח.</span></h1>`}
+      <p class="mb-5 text-[18.5px] leading-snug text-ink-2 md:text-[20px]">${friend ? 'מציגים את העסק, ויוצאים עם הצעה מוכנה ללקוח.' : 'מציגים ל-3 כרישים, שומעים מה חסר, ומתקנים ביחד.'}</p>
+      <div class="flex max-w-[400px] flex-col gap-2.5">
+        ${mail === null
+          ? html`<button type="button" class=${way} onClick=${() => onDone(DEMO_RAW.name)}><span class="font-display text-[20px] font-black text-[#4285f4]">G</span>להירשם עם Google</button>
+              <button type="button" class=${way} onClick=${() => setMail('')}><${Icon} name="mail" size=${19} class="text-brand-600" />להירשם עם אימייל</button>`
+          : html`<form class="rise flex flex-col gap-2.5" onSubmit=${(e) => (e.preventDefault(), onDone(''))}>
+              <input autofocus type="email" dir="ltr" value=${mail} onInput=${(e) => setMail(e.target.value)} class=${FIELD} placeholder="name@mail.com" aria-label="אימייל" />
+              <${Button} type="submit" disabled=${!/\S+@\S+\.\S+/.test(mail)}>המשך<${Icon} name="arrow-left" size=${20} /><//>
+              <button type="button" onClick=${() => setMail(null)} class="w-fit text-[15px] font-bold text-muted hover:text-ink cursor-pointer">דרך אחרת</button>
+            </form>`}
+        <span class="mt-0.5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-muted"><${Icon} name="gift" size=${16} />בחינם</span>
+      </div>
     </div>
     <div class="max-md:order-first"><${Teaser} /></div>
-  </div>`;
-}
-
-// ---------- the 5 questions: one per screen, no suggestions (the sharks react to what was really said) ----------
-// i = the open question, kept by main.js (setI moves to another one), so "חזרה" goes back question by question.
-export function Build({ a, setA, i, setI, onDone, onNoBiz }) {
-  const q = PITCH_Q[i];
-  const [text, setText] = useState(a[q.id] || '');
-  const at = useRef(i);
-  useEffect(() => {
-    if (at.current !== i) setText(a[q.id] || '');
-    at.current = i;
-  }, [i]);
-  const accept = (v) => {
-    setA({ ...a, [q.id]: v });
-    if (i + 1 < PITCH_Q.length) setI(i + 1);
-    else onDone({ ...a, [q.id]: v });
-  };
-  const last = i === PITCH_Q.length - 1;
-  return html`<div class="mx-auto flex min-h-full max-w-[640px] flex-col justify-center px-5 py-8">
-    <div key=${q.id} class="rise">
-      <div class="mb-5 flex gap-2" role="img" aria-label=${`שאלה ${i + 1} מתוך ${PITCH_Q.length}`}>${PITCH_Q.map((x, k) => html`<span key=${x.id} class=${cx('h-2 flex-1 rounded-full', k <= i ? 'bg-brand-600' : 'bg-line')}></span>`)}</div>
-      <h1 class="fb-h1 mb-5 text-[32px] md:text-[42px]">${q.q}</h1>
-      ${q.pick
-        ? html`<div class="space-y-2.5">${q.pick.map((o) => html`<button key=${o.id} type="button" onClick=${() => accept(o.id)} class=${cx('flex min-h-[60px] w-full items-center gap-3 rounded-2xl border-2 bg-white px-5 text-start text-[19px] font-bold cursor-pointer hover:border-brand-600 hover:bg-[#f6f9ff]', a[q.id] === o.id ? 'border-brand-600' : 'border-line')}>${o.t}<${Icon} name="arrow-left" size=${20} class="ms-auto shrink-0 text-brand-600" /></button>`)}</div>
-            <button type="button" onClick=${onNoBiz} class="mt-5 text-[15px] font-bold text-brand-600 hover:underline cursor-pointer">עוד אין לי עסק</button>`
-        : html`<form class="flex flex-wrap gap-2.5" onSubmit=${(e) => (e.preventDefault(), text.trim() && accept(text.trim()))}>
-            <input autofocus value=${text} onInput=${(e) => setText(e.target.value)} placeholder=${q.place} aria-label=${q.q} class="h-[60px] min-w-0 flex-1 basis-[260px] rounded-2xl border-2 border-line bg-white px-5 text-[20px] focus:border-brand-600 focus:outline-none" />
-            <${Button} type="submit" class="!h-[60px] max-md:w-full" disabled=${!text.trim()}>${last ? 'להיכנס לכרישים' : 'המשך'}<${Icon} name="arrow-left" size=${20} /><//>
-          </form>`}
-      ${!q.pick && (q.id === 'field' || isDemoField(a)) && html`<button type="button" onClick=${() => accept(DEMO_RAW[q.id])} class="mt-4 text-[13px] font-semibold text-faint hover:text-brand-600 cursor-pointer">במוקאפ: התשובה של יואב</button>`}
-    </div>
   </div>`;
 }
 

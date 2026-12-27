@@ -103,7 +103,7 @@ export const oneOf = (who) => {
 const EMPTY = /^(לא יודעת?|אין לי( מושג| תשובה| רעיון)?|לא בטוחה?|לא חשבתי( על זה)?|מה שבא|סתם|כלום|נו|טוב|אוקיי|אוקי|בסדר|בדיקה|טסט|test|משהו|מישהו|כן|לא|אולי|חח+|בלה.*)$/i;
 export const dunno = (v) => EMPTY.test(clean(v)) || /^(אני )?לא יודעת?(\s|$)|אין לי מושג/.test(clean(v));
 // Letters with no words in them: the same letter three times, a final letter in the middle, or no word at all.
-export const mash = (v) => !/[א-תa-z]{2,}/i.test(v) || /([א-הז-תa-z])\1\1/i.test(v) || /[ךםןףץ][א-ת]/.test(v) || /(^|\s)(asd|qwe|שדג|דגכ|גכע)/i.test(v);
+export const mash = (v) => !v || !/[א-תa-z]{2,}/i.test(v) || /([א-הז-תa-z])\1\1/i.test(v) || /[ךםןףץ][א-ת]/.test(v) || /(^|\s)(asd|qwe|שדג|דגכ|גכע)/i.test(v);
 export const unclear = (v) => dunno(v) || mash(v);
 
 // Ready suggestions for a question: { t, why }.

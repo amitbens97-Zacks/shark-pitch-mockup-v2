@@ -35,8 +35,15 @@ function wrap(ctx, text, max) {
   return line ? [...out, line] : out;
 }
 
-// With a link, so the friend has where to try. In the system: the signup link of whoever shares.
-export const shareText = (count) => `הצגתי את העסק שלי מול 3 כרישים ב-FlowBiz${count ? `, ו-${count} מתוך 3 בפנים` : ', וכמעט שכנעתי אותם'}. כמה יהיו בפנים אצלך?\n${location.origin}${location.pathname}`;
+// The link opens on the sender's result, and the friend goes straight to his own pitch (Start in pitch.js). In the
+// system: a short code instead of the name, which is also the signup link of whoever shared.
+export const shareLink = (count, name) => `${location.origin}${location.pathname}?${new URLSearchParams({ ...(name && { from: name }), in: count })}`;
+export const shareText = (count, name) => `הצגתי את העסק שלי מול 3 כרישים${count ? `. ${count} מתוך 3 בפנים` : ', וכמעט שכנעתי אותם'}.\nכמה מהם תשכנעו אתם?\n${shareLink(count, name)}`;
+export function friendOf(params) {
+  if (!params.has('in')) return null;
+  const n = Math.min(3, Math.max(0, parseInt(params.get('in'), 10) || 0));
+  return { n, name: (params.get('from') || '').replace(/[^א-תa-zA-Z' -]/g, '').trim().slice(0, 16) || 'החבר שלך' };
+}
 
 export async function shareCard({ svgs, ins, name, line }) {
   await document.fonts?.ready;

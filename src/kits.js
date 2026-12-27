@@ -1,4 +1,4 @@
-// The visitor's own business in the 12 simulations (Amit 22.12): name, logo, colors, products, prices, objections, posts
+// The visitor's own business in the pictures of the offer (offer.js, Amit 22.12): name, logo, colors, products, prices, objections, posts
 // and customers, all in his field. kitOf(a, said) puts together what he said in the pitch (audience, problem, offer,
 // price, number of meetings, name) with a ready draft of his field. In the system the model writes the draft; the mockup
 // holds 17 fields and a general fallback. The name and the logo are a first draft: step 6 makes them with him.
@@ -85,7 +85,7 @@ export function kitOf(a = {}, said = {}) {
   const f = fieldOf(a);
   const goods = !byMeeting(a);
   const k = demo ? DEMO : (goods && !['photo', 'bake', 'design'].includes(f.id) ? { ...GENERAL, ...THINGS } : KITS[f.id] || GENERAL);
-  const name = clean(a.name) || 'יואב';
+  const name = clean(a.name);
   const field = clean(a.field);
   const who = clean(a.who).replace(/^ל(?=כל |כולם)/, '');
   const pain = clean(a.pain);
@@ -105,7 +105,7 @@ export function kitOf(a = {}, said = {}) {
   const mixN = [MIX.intro.n, MIX.group.n, MIX.camp.n, demo ? MIX.core.n : Math.min(12, Math.max(4, Math.ceil(9000 / price)))];
   const items = k.items.map((t, i) => [t || unit, k.values && price === 2700 ? k.values[i] : r10(price * [0.17, 0.33, 1.1, 0.11, 0.09, 0.27][i])]);
   const each = n > 1 ? `${Math.round(price / n).toLocaleString('en-US')} ₪ ל${k.ses[0]}` : '';
-  const brand = k.brand || (field.split(/\s+/).length <= 3 && !/^(מורה|מאמ|מטפל|יוע|מלוו|מדרי|עור|צלמ?|מעצב|אני )/.test(field) ? `${name} ${field.replace(/^(חנות|מכירת|ייצור) /, '')}` : `הסטודיו של ${name}`);
+  const brand = k.brand || (field.split(/\s+/).length <= 3 && !/^(מורה|מאמ|מטפל|יוע|מלוו|מדרי|עור|צלמ?|מעצב|אני )/.test(field) ? `${name} ${field.replace(/^(חנות|מכירת|ייצור) /, '')}`.trim() : name ? `הסטודיו של ${name}` : 'הסטודיו שלך');
   const years = biz.years;
   // The audience, as three filters: everyone in it → exactly who → the problem.
   const head = [...(who.match(/^(בעלי עסקים קטנים|בעלי \S+|\S+)/) || [''])][0];
@@ -114,7 +114,7 @@ export function kitOf(a = {}, said = {}) {
   const moment = biz.client.find((x) => x.id === 'moment').v;
   return {
     ...k, demo, id: demo ? 'football' : KITS[f.id] === k ? f.id : 'general', name, field, who, brand, price, unit, each, steps, mixN, items, goods: k.ses === O,
-    letter: name[0], line: k.line || `${k.tag}.`, sub: k.sub || (who ? `ל${who}` : unit),
+    letter: (name || field || 'ש')[0], line: k.line || `${k.tag}.`, sub: k.sub || (who ? `ל${who}` : unit),
     says: k.says || ['רק מנסה', 'חוזר', 'עוד צעד', 'הולכים על זה'], short: k.short || k.steps,
     cost: demo ? STEP5.fixed.reduce((s, x) => s + x.v, 0) : biz.fixedSum,
     safe: o.safe && o.safe.length <= 60 ? `${o.safe}${/[?!]$/.test(o.safe) ? '' : '.'}` : k.ses[2],

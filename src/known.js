@@ -27,7 +27,7 @@ export function bizOf(s) {
   const edits = s.edits || {};
   const demo = isDemoField(a);
   const f = fieldOf(a);
-  const name = clean(a.name) || 'יואב';
+  const name = clean(a.name); // empty when it was skipped
   const field = clean(a.field);
   const train = ['football', 'fitness'].includes(f.id);
   const ses = train ? ['אימון', 'אימונים'] : ['פגישה', 'פגישות'];
@@ -94,7 +94,7 @@ export function bizOf(s) {
   const proof = said.proof ? { t: said.proof.t, from: FROM_STAGE } : null;
   return {
     demo, name, field, intro,
-    title: demo && name === 'יואב' ? 'יואב רז · אימוני כדורגל' : `${name}${field ? ` · ${field}` : ''}`,
+    title: demo && name === 'יואב' ? 'יואב רז · אימוני כדורגל' : [name, field].filter(Boolean).join(' · '),
     unit: demo ? 'משפחות' : 'לקוחות',
     core: { name: coreName, short: coreShort, said: clean(core.t), kind: CORE.kind, note: CORE.note },
     ladder, inBasket, toldPrice, proof, client, payer, years, fixed, mix,
@@ -120,7 +120,7 @@ export function bizOf(s) {
 export function knownIn(n, s) {
   const b = bizOf(s);
   if (n === 1) return { in: [b.field], left: [] };
-  if (n === 2) return { in: ['התחום', 'הלקוח', 'הבעיה', 'מה מייחד', ...(s.a.how ? ['איך זה עובד'] : []), 'מי משלם', ...(b.years ? ['הניסיון'] : []), ...(s.hours ? ['שעות בשבוע'] : [])], left: [...(s.a.how ? [] : ['איך זה עובד']), ...(s.hours ? [] : ['שעות בשבוע'])] };
+  if (n === 2) return { in: ['התחום', 'הלקוח', 'הבעיה', ...(s.a.why ? ['מה מייחד'] : []), ...(s.a.how ? ['איך זה עובד'] : []), 'מי משלם', ...(b.years ? ['הניסיון'] : []), ...(s.hours ? ['שעות בשבוע'] : [])], left: [...(s.a.why ? [] : ['מה מייחד']), ...(s.a.how ? [] : ['איך זה עובד']), ...(s.hours ? [] : ['שעות בשבוע'])] };
   if (n === 3) {
     const more = b.ladder.filter((p) => p.from).map((p) => p.name.split(/[:,]/)[0]);
     return { in: ['המוצר המרכזי', ...more, ...(b.proof ? ['איך רואים שזה עובד'] : []), ...(s.price || b.toldPrice ? ['המחיר'] : [])], left: [...(s.price || b.toldPrice ? [] : ['המחיר']), ...(more.length || s.basket?.length ? [] : ['מוצר משלים'])] };
