@@ -71,15 +71,9 @@ export function Producer({ mood = 'calm', talk = false, arm = 'rest', ...rest })
 export const ProducerHead = ({ size = 46, mood }) => html`<span class="block shrink-0 overflow-hidden rounded-full bg-[#1f3f8f] ring-2 ring-white" style=${{ width: `${size}px`, height: `${size}px` }}><svg viewBox="4 2 182 182" class="block h-full w-full" aria-hidden="true"><${Head} mood=${mood} /></svg></span>`;
 
 // ---------- backstage ----------
-// The same sharks as at the table (arena.js), seen against the light: the fin, two bright eyes and the teeth.
-const Shade = ({ x, y = 250, s = 0.5, d = 0, dim }) => html`<g transform=${`translate(${x - 120 * s} ${y}) scale(${s})`} class=${cx('transition-opacity duration-300', dim && 'opacity-0')}><g class="backstage-shark" style=${{ animationDelay: `${d}ms` }}>
-  <path d="M40 120 C40 96 60 88 120 88 C180 88 200 96 200 120 L204 296 H36 Z" fill="#15296b" />
-  <path d="M94 164 C70 168 54 180 50 206 L46 290 H194 L190 206 C186 180 170 168 146 164 Z" fill="#0b1740" />
-  <path d="M94 40 C98 6 122 -18 160 -26 C146 -4 144 18 150 44 Z M120 26 C84 26 62 56 60 96 C54 104 44 110 34 112 C44 122 56 124 64 122 C72 150 92 168 120 168 C148 168 168 150 176 122 C184 124 196 122 206 112 C196 110 186 104 180 96 C178 56 156 26 120 26 Z" fill="#0b1740" />
-  <g class="shark-blink" style=${{ transformOrigin: '120px 92px', animationDelay: `${d * 3}ms` }}><path d="M80 80 L112 94 C108 104 88 104 80 80 Z M160 80 L128 94 C132 104 152 104 160 80 Z" fill="#fff6cf" /><circle cx="99" cy="93" r="4" fill="#0b1740" /><circle cx="141" cy="93" r="4" fill="#0b1740" /></g>
-  <path d="M76 120 C100 132 140 132 164 120 C158 144 142 154 120 154 C98 154 82 144 76 120 Z" fill="#fff" /><path d="M78 124 L88 138 L98 128 L109 143 L120 130 L131 143 L142 128 L152 138 L162 124 M92 146 L100 138 L110 149 L120 139 L130 149 L140 138 L148 146" fill="none" stroke="#0b1740" stroke-width="4" stroke-linejoin="round" />
-</g></g>`;
-const Swim = () => html`<g class="backstage-swim"><g transform="translate(0 214) scale(.36)" fill="#1b4aa6"><path d="M40 45 C24 40 10 22 -10 2 C-10 24 -2 42 4 53 C-2 64 -4 76 -4 88 C10 78 24 66 40 59 Z" /><path d="M126 28 C118 12 106 0 90 -8 C94 8 92 20 86 32 Z M124 72 C112 88 98 100 80 108 C86 92 90 80 98 70 Z" /><path d="M210 50 C194 34 158 24 118 25 C82 26 52 38 24 47 L24 58 C50 66 88 78 124 78 C164 78 194 68 210 50 Z" /></g></g>`;
+// Only their shadows on the glass (Amit 28.12): a shark from the side, one dark shape with a soft edge. No eyes, no teeth.
+const SHARK = 'M-100 2 C-80 -14 -52 -24 -20 -26 C-8 -44 8 -60 30 -66 C24 -50 24 -36 30 -22 C46 -18 58 -13 66 -10 L78 -19 L77 -6 L86 -3 C94 -18 104 -36 122 -48 C114 -28 110 -12 109 1 C111 12 115 22 121 32 C106 27 95 17 86 7 C72 11 60 15 48 18 L42 29 L34 21 C26 23 16 25 8 26 C12 42 20 54 32 64 C10 62 -8 48 -20 27 C-38 26 -54 23 -68 18 L-60 10 L-82 12 C-90 10 -96 7 -100 2 Z';
+const Shade = ({ x, y, s = 0.34, d = 0, flip, dim }) => html`<g transform=${`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} class=${cx('transition-opacity duration-300', dim && 'opacity-0')}><g class="backstage-shark" style=${{ animationDelay: `${d}ms` }} fill="#0b1740" stroke="#0b1740" stroke-linejoin="round"><path d=${SHARK} stroke-width="14" opacity=".22" /><path d=${SHARK} stroke-width="2" /></g></g>`;
 const BULBS = [...Array.from({ length: 11 }, (_, i) => [12, 508 - i * 31]), ...Array.from({ length: 7 }, (_, i) => [30 + i * 30, 182]), ...Array.from({ length: 11 }, (_, i) => [228, 198 + i * 31])];
 
 let made = 0; // the gradients need their own names: two scenes can be on one page, one of them hidden
@@ -114,9 +108,8 @@ export function Backstage({ box = '0 0 400 640', open = false, lit = false, clas
     <svg x="20" y="194" width="200" height="334" viewBox="20 194 200 334">
       <rect x="20" y="194" width="200" height="334" fill=${`url(#bsSea${n})`} />
       <path d="M50 194 L10 420 H70 L76 194 Z M150 194 L140 420 H230 L176 194 Z" fill="#fff" opacity=".22" />
-      <${Swim} />
       <path d="M20 396 H220 V528 H20 Z" fill="#6b3f23" /><path d="M88 396 H152 L196 528 H44 Z" fill="#0038b8" /><path d="M94 396 L56 528 M146 396 L184 528" stroke="#f2c14e" stroke-width="3" />
-      <${Shade} x=${120} y=${203} d=${350} dim=${!open} /><${Shade} x=${69} d=${0} /><${Shade} x=${171} d=${700} />
+      <${Shade} x=${118} y=${352} s=${0.62} d=${-1500} dim=${!open} /><${Shade} x=${69} y=${298} d=${-400} /><${Shade} x=${171} y=${276} d=${-2300} flip />
     </svg>
     <${Leaf} left open=${open} /><${Leaf} open=${open} />
     <g>${BULBS.map(([x, y], i) => html`<circle key=${i} cx=${x} cy=${y} r="4.5" fill=${on ? '#ffe28a' : '#c79a3c'} stroke=${INK} stroke-width="1.6" class=${cx(on && 'backstage-bulb')} style=${{ animationDelay: `${(i % 3) * 180}ms` }} />`)}</g>
