@@ -1,18 +1,5 @@
-// Small stage sounds, made in code (no files). Quiet, always optional: one mute button, remembered.
+// Small stage sounds, made in code (no files). Quiet, and only after a tap. No button on the screen (Amit 28.12).
 let ctx = null;
-const KEY = 'fb-pitch-sound';
-let on = true;
-try {
-  on = localStorage.getItem(KEY) !== 'off';
-} catch {}
-
-export const soundOn = () => on;
-export function setSound(v) {
-  on = v;
-  try {
-    localStorage.setItem(KEY, v ? 'on' : 'off');
-  } catch {}
-}
 
 function tone(f, at, len, { type = 'sine', vol = 0.06, to } = {}) {
   const t = ctx.currentTime + at;
@@ -42,7 +29,6 @@ const PLAY = {
 };
 
 export function play(name) {
-  if (!on) return;
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();

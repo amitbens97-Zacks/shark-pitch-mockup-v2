@@ -17,16 +17,11 @@ import { Arena, PARTNER_SEAT } from './arena.js';
 import { Duo } from './pitch.js';
 import { Challenge } from './solve.js';
 import { WaCard } from './wa.js';
-import { play, soundOn, setSound } from './sound.js';
+import { play } from './sound.js';
 
 const WORD_MS = 330;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function SoundButton() {
-  const [on, setOn] = useState(soundOn);
-  return html`<button type="button" onClick=${() => (setSound(!on), setOn(!on))} aria-pressed=${on} aria-label=${on ? 'להשתיק' : 'להפעיל צליל'} title=${on ? 'להשתיק' : 'להפעיל צליל'} class="grid h-8 w-8 place-items-center rounded-full bg-white text-ink ring-1 ring-line hover:text-brand-600 cursor-pointer"><${Icon} name=${on ? 'volume-2' : 'volume-x'} size=${18} /></button>`;
-}
 
 // The clock on the edge of the panel. Added time is shown on the shark who gave it.
 function Clock({ left, hurry, waits }) {
@@ -55,7 +50,6 @@ function Room({ arena, clock, on, spotRef, met, stack, duo = 'happy', below, chi
       <div class=${cx('flex min-h-[112px] gap-3.5 md:gap-5 md:items-center', stack ? 'max-md:flex-col max-md:items-stretch' : 'items-center')}><${Duo} on=${on} spotRef=${spotRef} label mood=${duo} /><div class="min-w-0 flex-1">${children}</div></div>
     </section>
     ${below}
-    <div class="mt-2 flex h-8 items-center justify-center gap-2.5 text-[13.5px] font-semibold text-muted"><${SoundButton} /></div>
   </div>`;
 }
 
